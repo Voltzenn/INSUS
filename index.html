@@ -8,10 +8,7 @@
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f4f5f7;color:#1f2937;font-size:14px}
 .wrap{max-width:1280px;margin:0 auto;padding:20px 16px}
 h1{font-size:20px;margin:0 0 4px}
-.sub{color:#6b7280;margin:0 0 14px}
-.tabs{display:flex;gap:6px;margin-bottom:14px;border-bottom:1px solid #e5e7eb}
-.tab{border:none;border-bottom:2px solid transparent;border-radius:0;background:none;padding:8px 12px;color:#6b7280}
-.tab.active{color:#2563eb;border-bottom-color:#2563eb;font-weight:600}
+.sub{color:#6b7280;margin:0 0 18px}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:16px}
 .stat{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:12px}
 .stat .n{font-size:22px;font-weight:600}
@@ -28,9 +25,7 @@ button:disabled{opacity:.5;cursor:wait}
 .status{color:#2563eb;margin-bottom:10px;min-height:1.2em}
 .status.error{color:#dc2626}
 .card{background:#fff;border:1px solid #e5e7eb;border-radius:10px;overflow:auto}
-table{width:100%;border-collapse:collapse}
-#tblReg{min-width:1100px}
-#tblArsip{min-width:900px}
+table{width:100%;border-collapse:collapse;min-width:1100px}
 th,td{padding:10px;border-bottom:1px solid #e5e7eb;text-align:left;vertical-align:top}
 th{font-size:12px;color:#6b7280;background:#f9fafb;position:sticky;top:0}
 tr:hover td{background:#f9fafb}
@@ -51,7 +46,12 @@ tr:hover td{background:#f9fafb}
 .actions{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
 .confirm{display:none;background:#f9fafb;border:1px solid #dc2626;border-radius:8px;padding:10px;margin-top:12px;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap}
 .confirm.show{display:flex}
-@media (max-width:600px){.grid2,.timlist{grid-template-columns:1fr}}
+.tim-add{display:flex;gap:8px}
+.tim-add select{flex:1;min-width:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{background:#e5e7eb;border-radius:999px;padding:4px 6px 4px 10px;font-size:13px;display:flex;align-items:center;gap:6px}
+.chip button{border:none;background:none;padding:0 4px;cursor:pointer;color:#6b7280;font-size:15px;line-height:1}
+@media (max-width:600px){.grid2{grid-template-columns:1fr}.tim-add{flex-direction:column}}
 </style>
 </head>
 <body>
@@ -59,68 +59,56 @@ tr:hover td{background:#f9fafb}
   <h1>Register Kegiatan Pengawasan Irsus</h1>
   <p class="sub">Data penugasan pengawasan Inspektorat Aceh, Tahun 2026</p>
 
-  <div class="tabs">
-    <button class="tab active" id="tabReg">Register Kegiatan</button>
-    <button class="tab" id="tabArsip">Arsip Surat Tugas</button>
-  </div>
-
+  <div class="stats" id="stats"></div>
   <div class="status" id="status"></div>
 
-  <!-- ===== Register ===== -->
-  <div id="viewReg">
-    <div class="stats" id="stats"></div>
-    <div class="toolbar">
-      <input type="search" id="search" placeholder="Cari uraian, nomor surat, atau nomor LHP...">
-      <select id="fJenis"></select>
-      <select id="fBulan"></select>
-      <button class="primary" id="btnAdd">+ Tambah</button>
-      <button id="btnReload">Muat ulang</button>
-    </div>
-    <div class="card">
-      <table id="tblReg">
-        <thead>
-          <tr>
-            <th>No</th><th>Sumber</th><th>Jenis</th><th>Bulan</th><th>Masa Pemeriksaan</th>
-            <th>Nomor Surat Tugas</th><th>Uraian Kegiatan</th><th>Tim Pemeriksa</th>
-            <th>Status</th><th>Nomor LHP</th><th></th>
-          </tr>
-        </thead>
-        <tbody id="tbody"></tbody>
-      </table>
-    </div>
+  <div class="toolbar">
+    <input type="search" id="search" placeholder="Cari uraian, nomor surat, atau nomor LHP...">
+    <select id="fJenis"></select>
+    <select id="fBulan"></select>
+    <button class="primary" id="btnAdd">+ Tambah</button>
+    <button id="btnReload">Muat ulang</button>
   </div>
 
-  <!-- ===== Arsip ST ===== -->
-  <div id="viewArsip" style="display:none">
-    <div class="toolbar">
-      <input type="search" id="searchArsip" placeholder="Cari nomor ST, uraian, atau nama tim...">
-      <button class="primary" id="btnArsipAdd">+ Arsip ST</button>
-      <button id="btnArsipReload">Muat ulang</button>
-    </div>
-    <div class="card">
-      <table id="tblArsip">
-        <thead>
-          <tr>
-            <th>No</th><th>Nomor ST</th><th>Tanggal ST</th><th>Uraian</th>
-            <th>Tim</th><th>Masa Pemeriksaan</th><th>Dokumen</th>
-          </tr>
-        </thead>
-        <tbody id="tbodyArsip"></tbody>
-      </table>
-    </div>
+  <div class="card">
+    <table>
+      <thead>
+        <tr>
+          <th>No</th><th>Sumber</th><th>Jenis</th><th>Bulan</th><th>Masa Pemeriksaan</th>
+          <th>Nomor Surat Tugas</th><th>Uraian Kegiatan</th><th>Tim Pemeriksa</th>
+          <th>Status</th><th>Nomor LHP</th><th></th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
   </div>
 </div>
 
-<!-- Modal Register -->
 <div class="overlay" id="overlay">
   <div class="modal">
     <h2 id="formTitle">Tambah Kegiatan</h2>
     <div class="grid2">
-      <div class="field"><label>Sumber penugasan</label><input type="text" id="sumber" placeholder="Pengaduan, Permintaan APH, dll"></div>
-      <div class="field"><label>Jenis penugasan</label><input type="text" id="jenis" placeholder="ADTTL, PKKN, AI, MCP KPK, dll"></div>
-      <div class="field"><label>Tanggal mulai</label><input type="date" id="mulai"></div>
-      <div class="field"><label>Tanggal selesai</label><input type="date" id="selesai"></div>
-      <div class="field"><label>Nomor surat tugas</label><input type="text" id="surat"></div>
+      <div class="field full"><label>Pilih PDF surat tugas untuk isi otomatis (opsional, maks. 5 MB)</label><input type="file" id="pdf" accept="application/pdf"><div id="pdfInfo" class="muted" style="font-size:12px"></div></div>
+      <div class="field"><label>Nomor surat tugas</label><input type="text" id="surat" placeholder="800.1.11.1/569"></div>
+      <div class="field"><label>Tanggal ST</label><input type="date" id="tglSurat"></div>
+      <div class="field"><label>Sumber penugasan</label><select id="sumber"></select></div>
+      <div class="field"><label>Jenis penugasan</label><select id="jenis"></select></div>
+      <div class="field"><label>Masa pemeriksaan mulai *</label><input type="date" id="mulai"></div>
+      <div class="field"><label>Masa pemeriksaan selesai *</label><input type="date" id="selesai"></div>
+      <div class="field full"><label>Uraian kegiatan</label><textarea id="uraian"></textarea></div>
+      <div class="field full"><label>Tim pemeriksa</label>
+        <div class="grid2">
+          <div class="field"><label>PJ (Penanggung Jawab)</label><select id="tPJ"></select><div id="mBox_pj"></div></div>
+          <div class="field"><label>PPJ (Pembantu PJ)</label><select id="tPPJ"></select><div id="mBox_ppj"></div></div>
+          <div class="field"><label>Dalnis (Pengendali Teknis)</label><select id="tDalnis"></select><div id="mBox_dalnis"></div></div>
+          <div class="field"><label>KT (Ketua Tim)</label><select id="tKT"></select><div id="mBox_kt"></div></div>
+        </div>
+        <label style="font-size:12px;color:#6b7280">Anggota tim (jumlah menyesuaikan)</label>
+        <div class="tim-add"><select id="tAnggota"></select><button type="button" id="btnAnggotaAdd">Tambah</button></div>
+        <div id="mBox_anggota"></div>
+        <div id="timChips" class="chips"></div>
+        <div id="timCount" class="muted" style="font-size:12px;margin-top:6px"></div>
+      </div>
       <div class="field"><label>Status</label>
         <select id="status_f">
           <option value="">-</option>
@@ -128,8 +116,6 @@ tr:hover td{background:#f9fafb}
           <option value="Selesai">Selesai</option>
         </select>
       </div>
-      <div class="field full"><label>Uraian kegiatan</label><textarea id="uraian"></textarea></div>
-      <div class="field full"><label>Tim pemeriksa (centang)</label><div id="timList" class="timlist"></div></div>
       <div class="field"><label>Nomor LHP / alasan proses</label><input type="text" id="lhp"></div>
       <div class="field"><label>Tanggal LHP</label><input type="date" id="tglLhp"></div>
     </div>
@@ -148,26 +134,6 @@ tr:hover td{background:#f9fafb}
   </div>
 </div>
 
-<!-- Modal Arsip ST -->
-<div class="overlay" id="overlayArsip">
-  <div class="modal">
-    <h2>Arsip Surat Tugas</h2>
-    <div class="grid2">
-      <div class="field"><label>Nomor ST</label><input type="text" id="aNomor" placeholder="800.1.11.1/569"></div>
-      <div class="field"><label>Tanggal ST</label><input type="date" id="aTgl"></div>
-      <div class="field"><label>Masa mulai</label><input type="date" id="aMulai"></div>
-      <div class="field"><label>Masa selesai</label><input type="date" id="aSelesai"></div>
-      <div class="field full"><label>Uraian</label><textarea id="aUraian"></textarea></div>
-      <div class="field full"><label>Tim pemeriksa (centang)</label><div id="aTimList" class="timlist"></div></div>
-      <div class="field full"><label>File PDF surat tugas (opsional, maksimal 5 MB)</label><input type="file" id="aPdf" accept="application/pdf"></div>
-    </div>
-    <div class="actions">
-      <button id="btnArsipCancel">Batal</button>
-      <button class="primary" id="btnArsipSave">Simpan</button>
-    </div>
-  </div>
-</div>
-
 <script>
 // ====== KONFIGURASI: isi dengan URL Web App dan kata sandi dari Apps Script ======
 const API_URL = "https://script.google.com/macros/s/AKfycby1etQA8sp4XAh8-hWDN5p-B13PECNLPhwRFsKrLWwWoJV7lAvHoKiA39OncZc0zWlXJA/exec";
@@ -176,7 +142,6 @@ const TOKEN = "Blitzvoyager@49";
 
 const BULAN = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
 let data = [];
-let arsip = [];
 let pegawai = [];
 let editRow = null;
 
@@ -202,6 +167,14 @@ function setBusy(b){
 function parseTim(s){
   return String(s || "").split(/\n|;/).map(t => t.trim()).filter(Boolean);
 }
+function readFileBase64(file){
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(String(r.result).split(",")[1]);
+    r.onerror = () => reject(new Error("Gagal membaca file"));
+    r.readAsDataURL(file);
+  });
+}
 
 async function apiGet(action){
   const extra = action ? `&action=${action}` : "";
@@ -213,53 +186,159 @@ async function apiPost(payload){
   return r.json();
 }
 
-// ===== Daftar centang tim (dipakai di dua form) =====
-function renderCheck(containerId, selected){
-  const sel = new Set(selected);
-  const extra = selected.filter(n => !pegawai.includes(n));
-  const semua = [...pegawai, ...extra];
-  $(containerId).innerHTML = semua.length
-    ? semua.map(n => `<label><input type="checkbox" value="${esc(n)}" ${sel.has(n) ? "checked" : ""}> ${esc(n)}</label>`).join("")
-    : '<span class="muted">Daftar pegawai kosong. Isi tab Pegawai di spreadsheet.</span>';
+// ===== Dropdown & tim pemeriksa =====
+const SUMBER = ["Pengaduan","Permintaan APH","Permintaan Pimpinan","MCP KPK","Lainnya"];
+const JENIS = ["ADTTL","PKKN","AI","Reviu","Telaah Sejawat","Monitoring","Zona Integritas","Lainnya"];
+const ROLE_OPTS = {
+  pj: ["Dr. T. Aznal Zahri, S.STP, M.Si"],
+  ppj: ["Hamam, SE, CGCAE, CROP, CIISA"]
+};
+let tim = {pj:"", ppj:"", dalnis:"", kt:"", anggota:[]};
+
+function fillSelect(id, list, value){
+  const items = [...list];
+  if(value && !items.includes(value)) items.push(value);
+  $(id).innerHTML = `<option value="">-- pilih --</option>` + items.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join("");
+  $(id).value = value || "";
 }
-function checkedNames(containerId){
-  return [...document.querySelectorAll(`#${containerId} input:checked`)].map(i => i.value);
+
+// Pilihan untuk satu peran: tidak termasuk nama yang sudah dipakai peran lain
+function poolFor(role){
+  const used = new Set([tim.pj, tim.ppj, tim.dalnis, tim.kt, ...tim.anggota].filter(Boolean));
+  if(role !== "anggota" && tim[role]) used.delete(tim[role]);
+  const base = ROLE_OPTS[role] || pegawai;
+  return [...base].filter(n => !used.has(n)).sort((a,b) => a.localeCompare(b, "id"));
+}
+let manualOpen = {pj:false, ppj:false, dalnis:false, kt:false, anggota:false};
+const MANUAL = "__manual__";
+
+function fillRole(id, role){
+  const cur = tim[role];
+  const opts = poolFor(role);
+  if(cur && !opts.includes(cur)) opts.unshift(cur);
+  $(id).innerHTML = `<option value="">-- pilih --</option>` +
+    opts.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join("") +
+    `<option value="${MANUAL}">✎ Ketik nama lain...</option>`;
+  $(id).value = cur;
+}
+function manualRow(role){
+  if(!manualOpen[role]) return "";
+  return `<div class="tim-add" style="margin-top:6px">
+    <input type="text" id="mIn_${role}" placeholder="Ketik nama lengkap dengan gelar" style="flex:1;min-width:0">
+    <button type="button" class="primary" onclick="applyManual('${role}')">Simpan</button>
+    <button type="button" onclick="cancelManual('${role}')">Batal</button></div>`;
+}
+function renderTimUI(){
+  fillRole("tPJ", "pj");
+  fillRole("tPPJ", "ppj");
+  fillRole("tDalnis", "dalnis");
+  fillRole("tKT", "kt");
+  $("tAnggota").innerHTML = `<option value="">-- pilih anggota --</option>` +
+    poolFor("anggota").map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join("") +
+    `<option value="${MANUAL}">✎ Ketik nama lain...</option>`;
+  ["pj","ppj","dalnis","kt","anggota"].forEach(r => { $("mBox_" + r).innerHTML = manualRow(r); });
+  $("timChips").innerHTML = tim.anggota.length
+    ? tim.anggota.map((n,i) => `<span class="chip">${esc(n)} <button type="button" onclick="removeAnggota(${i})" title="Hapus">×</button></span>`).join("")
+    : '<span class="muted">Belum ada anggota.</span>';
+  const total = ["pj","ppj","dalnis","kt"].filter(r => tim[r]).length + tim.anggota.length;
+  $("timCount").textContent = `Jumlah tim: ${total} orang`;
+}
+function setRole(role, v){
+  if(v === MANUAL){ manualOpen[role] = true; renderTimUI(); return; }
+  manualOpen[role] = false;
+  tim[role] = v;
+  renderTimUI();
+}
+function applyManual(role){
+  const v = $("mIn_" + role).value.trim();
+  if(!v) return;
+  manualOpen[role] = false;
+  if(role === "anggota") tim.anggota = [...tim.anggota, v];
+  else tim[role] = v;
+  renderTimUI();
+}
+function cancelManual(role){
+  manualOpen[role] = false;
+  renderTimUI();
+}
+function addAnggota(){
+  const v = $("tAnggota").value;
+  if(!v) return;
+  if(v === MANUAL){ manualOpen.anggota = true; renderTimUI(); return; }
+  tim.anggota = [...tim.anggota, v];
+  renderTimUI();
+}
+function removeAnggota(i){
+  tim.anggota = tim.anggota.filter((_,idx) => idx !== i);
+  renderTimUI();
+}
+function parseTimStr(s){
+  const t = {pj:"", ppj:"", dalnis:"", kt:"", anggota:[]};
+  String(s || "").split("\n").map(x => x.trim()).filter(Boolean).forEach(line => {
+    const m = line.match(/^(PJ|PPJ|Dalnis|KT|Anggota)\s*:\s*(.*)$/i);
+    if(!m){
+      line.split(";").map(x => x.trim()).filter(Boolean).forEach(n => t.anggota.push(n));
+      return;
+    }
+    const k = m[1].toLowerCase(), v = m[2].trim();
+    if(k === "anggota") v.split(" | ").map(x => x.trim()).filter(Boolean).forEach(n => t.anggota.push(n));
+    else t[k] = v;
+  });
+  return t;
+}
+function serializeTim(){
+  const lines = [];
+  if(tim.pj) lines.push("PJ: " + tim.pj);
+  if(tim.ppj) lines.push("PPJ: " + tim.ppj);
+  if(tim.dalnis) lines.push("Dalnis: " + tim.dalnis);
+  if(tim.kt) lines.push("KT: " + tim.kt);
+  if(tim.anggota.length) lines.push("Anggota: " + tim.anggota.join(" | "));
+  return lines.join("\n");
+}
+function loadTimForm(s){
+  tim = parseTimStr(s);
+  renderTimUI();
+}
+function timHtml(s){
+  const t = parseTimStr(s);
+  const rows = [];
+  if(t.pj) rows.push(`<b>PJ</b>: ${esc(t.pj)}`);
+  if(t.ppj) rows.push(`<b>PPJ</b>: ${esc(t.ppj)}`);
+  if(t.dalnis) rows.push(`<b>Dalnis</b>: ${esc(t.dalnis)}`);
+  if(t.kt) rows.push(`<b>KT</b>: ${esc(t.kt)}`);
+  if(t.anggota.length) rows.push(`<b>Anggota</b>: ${t.anggota.map(n => esc(n)).join("; ")}`);
+  return rows.length ? rows.join("<br>") : "-";
+}
+function initTimEvents(){
+  $("tPJ").onchange = e => setRole("pj", e.target.value);
+  $("tPPJ").onchange = e => setRole("ppj", e.target.value);
+  $("tDalnis").onchange = e => setRole("dalnis", e.target.value);
+  $("tKT").onchange = e => setRole("kt", e.target.value);
+  $("btnAnggotaAdd").onclick = addAnggota;
 }
 
 // ===== Muat data =====
-async function loadPegawai(){
-  const res = await apiGet("pegawai");
-  if(!res.ok) throw new Error(res.error || "Gagal memuat pegawai");
-  pegawai = res.data;
-}
-async function loadRegister(){
-  const res = await apiGet();
-  if(!res.ok) throw new Error(res.error || "Gagal memuat register");
-  data = res.data.sort((a,b) => (a.mulai||"").localeCompare(b.mulai||"") || (+a.no||0)-(+b.no||0));
-}
-async function loadArsip(){
-  const res = await apiGet("arsip");
-  if(!res.ok) throw new Error(res.error || "Gagal memuat arsip");
-  arsip = res.data;
-}
-
 async function loadAll(){
   setBusy(true);
   setStatus("Memuat data dari spreadsheet...");
   try{
-    await loadPegawai();
-    await loadRegister();
-    await loadArsip();
+    const p = await apiGet("pegawai");
+    if(!p.ok) throw new Error(p.error || "Gagal memuat pegawai");
+    pegawai = p.data;
+
+    const res = await apiGet();
+    if(!res.ok) throw new Error(res.error || "Gagal memuat register");
+    data = res.data.sort((a,b) => (a.mulai||"").localeCompare(b.mulai||"") || (+a.no||0)-(+b.no||0));
+
     render();
-    renderArsip();
-    setStatus(`Data dimuat: ${data.length} kegiatan, ${arsip.length} arsip ST`);
+    setStatus(`Data dimuat: ${data.length} kegiatan`);
   }catch(e){
     setStatus("Gagal memuat data: " + e.message, true);
   }
   setBusy(false);
 }
 
-// ===== Tampilan register =====
+// ===== Tampilan =====
 function renderStats(){
   const selesai = data.filter(x => x.status === "Selesai").length;
   const proses = data.filter(x => x.status === "Proses").length;
@@ -293,9 +372,9 @@ function renderTable(){
       <td><span class="badge">${esc(x.jenis) || "-"}</span></td>
       <td>${bulanOf(x.mulai)}</td>
       <td>${fmt(x.mulai)} – ${fmt(x.selesai)}</td>
-      <td>${esc(x.surat) || "-"}</td>
+      <td>${esc(x.surat) || "-"}${x.link ? `<div><a href="${esc(x.link)}" target="_blank" rel="noopener">Lihat PDF</a></div>` : ""}</td>
       <td>${esc(x.uraian) || "-"}</td>
-      <td>${parseTim(x.tim).length ? esc(parseTim(x.tim).join(", ")) : "-"}</td>
+      <td>${timHtml(x.tim)}</td>
       <td>${esc(x.status) || '<span class="muted">-</span>'}</td>
       <td>${esc(x.lhp) || '<span class="muted">-</span>'}${x.tglLhp ? `<div class="muted">${fmt(x.tglLhp)}</div>` : ""}</td>
       <td><button class="small" onclick="openForm(${x.row})">Ubah</button></td>
@@ -308,23 +387,26 @@ function render(){
   renderTable();
 }
 
-// ===== Form register =====
+// ===== Form =====
 function openForm(row){
   editRow = row;
   const isNew = row === null;
-  const x = isNew ? {sumber:"",jenis:"",mulai:"",selesai:"",surat:"",uraian:"",tim:"",status:"",lhp:"",tglLhp:""}
+  const x = isNew ? {sumber:"",jenis:"",mulai:"",selesai:"",surat:"",tglSurat:"",uraian:"",tim:"",status:"",lhp:"",tglLhp:"",link:""}
                   : data.find(d => d.row === row);
   $("formTitle").textContent = isNew ? "Tambah Kegiatan" : "Ubah Kegiatan";
-  $("sumber").value = x.sumber || "";
-  $("jenis").value = x.jenis || "";
+  fillSelect("sumber", SUMBER, x.sumber || "");
+  fillSelect("jenis", JENIS, x.jenis || "");
   $("mulai").value = x.mulai || "";
   $("selesai").value = x.selesai || "";
   $("surat").value = x.surat || "";
+  $("tglSurat").value = x.tglSurat || "";
   $("uraian").value = x.uraian || "";
   $("status_f").value = x.status || "";
   $("lhp").value = x.lhp || "";
   $("tglLhp").value = x.tglLhp || "";
-  renderCheck("timList", parseTim(x.tim));
+  $("pdf").value = "";
+  $("pdfInfo").innerHTML = x.link ? `PDF sudah ada. <a href="${esc(x.link)}" target="_blank" rel="noopener">Lihat</a>. Pilih file baru hanya jika ingin menggantinya.` : "";
+  loadTimForm(x.tim);
   $("btnDelete").style.display = isNew ? "none" : "inline-block";
   $("confirmBox").classList.remove("show");
   $("overlay").classList.add("open");
@@ -338,14 +420,24 @@ async function saveForm(){
     mulai: $("mulai").value,
     selesai: $("selesai").value,
     surat: $("surat").value.trim(),
+    tglSurat: $("tglSurat").value,
     uraian: $("uraian").value.trim(),
-    tim: checkedNames("timList").join("; "),
+    tim: serializeTim(),
     status: $("status_f").value,
     lhp: $("lhp").value.trim(),
     tglLhp: $("tglLhp").value
   };
   if(!item.uraian && !item.surat){ alert("Isi minimal uraian kegiatan atau nomor surat tugas."); return; }
+  if(!item.mulai || !item.selesai){ alert("Masa pemeriksaan (mulai dan selesai) wajib diisi."); return; }
   if(item.mulai && item.selesai && item.selesai < item.mulai){ alert("Tanggal selesai tidak boleh sebelum tanggal mulai."); return; }
+
+  const file = $("pdf").files[0];
+  if(file){
+    if(file.size > 5 * 1024 * 1024){ alert("File lebih dari 5 MB. Kecilkan dulu ukuran PDF-nya."); return; }
+    item.pdf = await readFileBase64(file);
+    item.fileName = file.name;
+  }
+
   setBusy(true);
   setStatus("Menyimpan ke spreadsheet...");
   try{
@@ -374,84 +466,57 @@ async function deleteRow(){
   setBusy(false);
 }
 
-// ===== Arsip ST =====
-function renderArsip(){
-  const q = $("searchArsip").value.trim().toLowerCase();
-  const rows = arsip.filter(x => !q || [x.nomor,x.uraian,x.tim].join(" ").toLowerCase().includes(q));
-  $("tbodyArsip").innerHTML = rows.length ? rows.map((x,i) => `
-    <tr>
-      <td>${esc(x.no) || i+1}</td>
-      <td>${esc(x.nomor)}</td>
-      <td>${fmt(x.tglSurat)}</td>
-      <td>${esc(x.uraian) || "-"}</td>
-      <td>${esc(parseTim(x.tim).join(", ")) || "-"}<div class="muted">${x.jumlahTim ? x.jumlahTim + " orang" : ""}</div></td>
-      <td>${fmt(x.mulai)} – ${fmt(x.selesai)}</td>
-      <td>${x.link ? `<a href="${esc(x.link)}" target="_blank" rel="noopener">Buka PDF</a>` : '<span class="muted">Tidak ada</span>'}</td>
-    </tr>`).join("")
-    : `<tr><td colspan="7" class="empty">Belum ada arsip.</td></tr>`;
+// ===== Isi otomatis dari PDF surat tugas =====
+function tokens(s){
+  return String(s || "").toLowerCase().replace(/[^a-z\s]/g, " ").split(/\s+/).filter(t => t.length > 1);
 }
-function openArsipForm(){
-  $("aNomor").value = "";
-  $("aTgl").value = "";
-  $("aMulai").value = "";
-  $("aSelesai").value = "";
-  $("aUraian").value = "";
-  $("aPdf").value = "";
-  renderCheck("aTimList", []);
-  $("overlayArsip").classList.add("open");
-}
-function readFileBase64(file){
-  return new Promise((resolve, reject) => {
-    const r = new FileReader();
-    r.onload = () => resolve(String(r.result).split(",")[1]);
-    r.onerror = () => reject(new Error("Gagal membaca file"));
-    r.readAsDataURL(file);
+function cocokkan(nama, pool){
+  const a = tokens(nama);
+  let best = null, skor = 0;
+  pool.forEach(p => {
+    const b = new Set(tokens(p));
+    const s = a.filter(t => b.has(t)).length;
+    if(s > skor){ skor = s; best = p; }
   });
+  return skor >= 2 ? best : nama;
 }
-async function saveArsipForm(){
-  const names = checkedNames("aTimList");
-  const item = {
-    nomor: $("aNomor").value.trim(),
-    tglSurat: $("aTgl").value,
-    mulai: $("aMulai").value,
-    selesai: $("aSelesai").value,
-    uraian: $("aUraian").value.trim(),
-    tim: names.join("; "),
-    jumlahTim: names.length
+function applyST(d){
+  if(d.nomor) $("surat").value = d.nomor;
+  if(d.tglSurat) $("tglSurat").value = d.tglSurat;
+  if(d.mulai) $("mulai").value = d.mulai;
+  if(d.selesai) $("selesai").value = d.selesai;
+  if(d.uraian) $("uraian").value = d.uraian;
+  if(d.jenis) fillSelect("jenis", JENIS, d.jenis);
+  const pool = [...pegawai, ...ROLE_OPTS.pj];
+  const t = d.tim || {};
+  tim = {
+    pj: t.pj ? cocokkan(t.pj, pool) : "",
+    ppj: t.ppj ? cocokkan(t.ppj, pool) : "",
+    dalnis: t.dalnis ? cocokkan(t.dalnis, pool) : "",
+    kt: t.kt ? cocokkan(t.kt, pool) : "",
+    anggota: (t.anggota || []).map(n => cocokkan(n, pool))
   };
-  if(!item.nomor){ alert("Nomor ST wajib diisi."); return; }
-  const file = $("aPdf").files[0];
-  let pdf = "", fileName = "";
-  if(file){
-    if(file.size > 5 * 1024 * 1024){ alert("File lebih dari 5 MB. Kecilkan dulu ukuran PDF-nya."); return; }
-    pdf = await readFileBase64(file);
-    fileName = file.name;
-  }
+  renderTimUI();
+}
+$("pdf").addEventListener("change", async e => {
+  const file = e.target.files[0];
+  if(!file) return;
+  if(file.size > 5 * 1024 * 1024){ alert("File lebih dari 5 MB. Kecilkan dulu ukuran PDF-nya."); e.target.value = ""; return; }
   setBusy(true);
-  setStatus("Menyimpan arsip...");
+  setStatus("Membaca PDF surat tugas...");
   try{
-    const res = await apiPost({action:"saveArsip", item, pdf, fileName});
-    if(!res.ok) throw new Error(res.error || "Gagal menyimpan arsip");
-    $("overlayArsip").classList.remove("open");
-    await loadAll();
-  }catch(e){
-    setStatus("Gagal menyimpan arsip: " + e.message, true);
+    const b64 = await readFileBase64(file);
+    const res = await apiPost({action:"bacaST", pdf: b64});
+    if(!res.ok) throw new Error(res.error || "Gagal membaca PDF");
+    applyST(res.data);
+    setStatus("PDF terbaca. Periksa isiannya, lalu klik Simpan.");
+  }catch(err){
+    setStatus("Gagal membaca PDF: " + err.message + ". Isi manual saja.", true);
   }
   setBusy(false);
-}
-
-// ===== Tab =====
-function showTab(name){
-  const reg = name === "reg";
-  $("viewReg").style.display = reg ? "" : "none";
-  $("viewArsip").style.display = reg ? "none" : "";
-  $("tabReg").classList.toggle("active", reg);
-  $("tabArsip").classList.toggle("active", !reg);
-}
+});
 
 // ===== Event =====
-$("tabReg").onclick = () => showTab("reg");
-$("tabArsip").onclick = () => showTab("arsip");
 $("btnAdd").onclick = () => openForm(null);
 $("btnReload").onclick = loadAll;
 $("btnCancel").onclick = closeForm;
@@ -460,14 +525,9 @@ $("btnDelete").onclick = () => $("confirmBox").classList.add("show");
 $("btnNo").onclick = () => $("confirmBox").classList.remove("show");
 $("btnYes").onclick = deleteRow;
 $("overlay").onclick = e => { if(e.target.id === "overlay") closeForm(); };
-$("btnArsipAdd").onclick = openArsipForm;
-$("btnArsipReload").onclick = loadAll;
-$("btnArsipCancel").onclick = () => $("overlayArsip").classList.remove("open");
-$("btnArsipSave").onclick = saveArsipForm;
-$("overlayArsip").onclick = e => { if(e.target.id === "overlayArsip") $("overlayArsip").classList.remove("open"); };
 ["search","fJenis","fBulan"].forEach(id => $(id).addEventListener("input", renderTable));
-$("searchArsip").addEventListener("input", renderArsip);
 
+initTimEvents();
 loadAll();
 </script>
 </body>
