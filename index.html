@@ -3,61 +3,78 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Register Kegiatan Pengawasan Irsus</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
+<title>SIRESUS - Register Pengawasan Irsus</title>
 <style>
-body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f4f5f7;color:#1f2937;font-size:14px}
-.wrap{max-width:1280px;margin:0 auto;padding:20px 16px}
-h1{font-size:20px;margin:0 0 4px}
-.sub{color:#6b7280;margin:0 0 18px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:16px}
-.stat{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:12px}
-.stat .n{font-size:22px;font-weight:600}
-.stat .l{color:#6b7280;font-size:12px}
-.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
-input,select,textarea{font:inherit;color:#1f2937;background:#fff;border:1px solid #d1d5db;border-radius:8px;padding:8px 10px}
+:root{--ink:#1f1f1f;--mint:#7fe7d6;--peach:#fde2c4;--sky:#d6f1fb;--lav:#c9c4fb;--muted:#6b7280;--line:#1f1f1f}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f8f8f6;color:var(--ink);font-size:14px}
+.wrap{max-width:1280px;margin:0 auto;padding:22px 16px}
+.hero{background:var(--sky);border:2px solid var(--line);border-radius:16px;padding:18px 22px;margin-bottom:18px;box-shadow:5px 5px 0 var(--line)}
+h1{font-family:'Fredoka',system-ui,sans-serif;font-size:34px;margin:0 0 2px;font-weight:700;letter-spacing:1px}
+.sub{color:#374151;margin:0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.stat{background:#fff;border:2px solid var(--line);border-radius:14px;padding:14px;box-shadow:4px 4px 0 var(--line)}
+.stat:nth-child(1){background:var(--mint)}
+.stat:nth-child(2){background:var(--peach)}
+.stat:nth-child(3){background:var(--sky)}
+.stat:nth-child(4){background:var(--lav)}
+.stat:nth-child(5){background:#fff}
+.stat .n{font-size:26px;font-weight:700}
+.stat .l{color:#374151;font-size:12px;font-weight:500}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+input,select,textarea{font:inherit;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:10px;padding:8px 10px}
+input:focus,select:focus,textarea:focus{outline:3px solid var(--mint);outline-offset:0}
 input[type=search]{flex:1;min-width:200px}
 textarea{width:100%;min-height:70px;resize:vertical}
-button{font:inherit;cursor:pointer;border-radius:8px;padding:8px 12px;border:1px solid #d1d5db;background:#fff;color:#1f2937}
-button.primary{background:#2563eb;border-color:#2563eb;color:#fff}
-button.danger{color:#dc2626}
-button.small{padding:4px 8px;font-size:12px}
-button:disabled{opacity:.5;cursor:wait}
-.status{color:#2563eb;margin-bottom:10px;min-height:1.2em}
-.status.error{color:#dc2626}
-.card{background:#fff;border:1px solid #e5e7eb;border-radius:10px;overflow:auto}
+button{font:inherit;cursor:pointer;border-radius:10px;padding:8px 16px;border:2px solid var(--line);background:#fff;color:var(--ink);box-shadow:3px 3px 0 var(--line);transition:transform .08s,box-shadow .08s;font-weight:500}
+button:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--line)}
+button:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--line)}
+button.primary{background:var(--mint);font-weight:700}
+button.danger{background:#ffd6d6;color:#8b1a1a}
+button.small{padding:4px 10px;font-size:12px;box-shadow:2px 2px 0 var(--line)}
+button:disabled{opacity:.5;cursor:wait;transform:none;box-shadow:2px 2px 0 var(--line)}
+.status{color:#065f56;margin-bottom:12px;min-height:1.2em;font-weight:600}
+.status.error{color:#b91c1c}
+.card{background:#fff;border:2px solid var(--line);border-radius:16px;overflow:auto;box-shadow:5px 5px 0 var(--line)}
 table{width:100%;border-collapse:collapse;min-width:1100px}
-th,td{padding:10px;border-bottom:1px solid #e5e7eb;text-align:left;vertical-align:top}
-th{font-size:12px;color:#6b7280;background:#f9fafb;position:sticky;top:0}
-tr:hover td{background:#f9fafb}
-.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;background:#e5e7eb;white-space:nowrap}
+th,td{padding:10px 12px;border-bottom:1.5px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:12px;background:var(--peach);color:var(--ink);position:sticky;top:0;font-weight:700;border-bottom:2px solid var(--line)}
+tr:nth-child(even) td{background:#fbfbf9}
+tr:hover td{background:#eefcf9}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;background:#fff;border:1.5px solid var(--line);white-space:nowrap}
+.badge.ADTTL{background:var(--sky)}
+.badge.AI{background:#ffd6d6}
+.badge.PKKN{background:var(--mint)}
+.badge.Reviu{background:var(--peach)}
+.badge.Monitoring{background:var(--lav)}
+.badge.ZI{background:#e6f9f4}
 .muted{color:#9ca3af}
-.empty{text-align:center;color:#6b7280;padding:30px}
-.overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+.empty{text-align:center;color:var(--muted);padding:30px}
+.overlay{position:fixed;inset:0;background:rgba(31,31,31,.35);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
 .overlay.open{display:flex}
-.modal{background:#fff;border-radius:12px;max-width:600px;width:100%;max-height:90vh;overflow:auto;padding:20px}
-.modal h2{font-size:17px;margin:0 0 14px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.field{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
-.field label{font-size:12px;color:#6b7280}
+.modal{background:#fff;border:2px solid var(--line);border-radius:18px;max-width:620px;width:100%;max-height:90vh;overflow:auto;padding:22px;box-shadow:7px 7px 0 var(--line)}
+.modal h2{font-size:18px;margin:0 0 14px;font-weight:700}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:10px}
+.field label{font-size:12px;font-weight:700}
 .full{grid-column:1/-1}
-.timlist{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;max-height:200px;overflow:auto;border:1px solid #d1d5db;border-radius:8px;padding:8px}
-.timlist label{font-size:13px;color:#1f2937;display:flex;gap:6px;align-items:flex-start}
-.timlist input{padding:0;margin-top:3px}
-.actions{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
-.confirm{display:none;background:#f9fafb;border:1px solid #dc2626;border-radius:8px;padding:10px;margin-top:12px;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap}
-.confirm.show{display:flex}
-.tim-add{display:flex;gap:8px}
+.tim-add{display:flex;gap:10px}
 .tim-add select{flex:1;min-width:0}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.chip{background:#e5e7eb;border-radius:999px;padding:4px 6px 4px 10px;font-size:13px;display:flex;align-items:center;gap:6px}
-.chip button{border:none;background:none;padding:0 4px;cursor:pointer;color:#6b7280;font-size:15px;line-height:1}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{background:var(--mint);border:2px solid var(--line);border-radius:999px;padding:4px 6px 4px 12px;font-size:13px;display:flex;align-items:center;gap:6px;font-weight:600}
+.chip button{border:none;background:none;padding:0 4px;cursor:pointer;color:var(--ink);font-size:15px;line-height:1;box-shadow:none}
+.actions{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.confirm{display:none;background:#ffd6d6;border:2px solid var(--line);border-radius:12px;padding:12px;margin-top:12px;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap}
+.confirm.show{display:flex}
+a{color:#0f766e;font-weight:600}
 @media (max-width:600px){.grid2{grid-template-columns:1fr}.tim-add{flex-direction:column}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>Register Kegiatan Pengawasan Irsus</h1>
-  <p class="sub">Data penugasan pengawasan Inspektorat Aceh, Tahun 2026</p>
+  <div class="hero"><h1>SIRESUS</h1><p class="sub" style="margin-bottom:4px">Sistem Register Irbansus</p>
+  <p class="sub">Data penugasan pengawasan Inspektorat Aceh, Tahun 2026</p></div>
 
   <div class="stats" id="stats"></div>
   <div class="status" id="status"></div>
@@ -369,7 +386,7 @@ function renderTable(){
     <tr>
       <td>${esc(x.no) || "-"}</td>
       <td>${esc(x.sumber) || "-"}</td>
-      <td><span class="badge">${esc(x.jenis) || "-"}</span></td>
+      <td><span class="badge ${esc(x.jenis)}">${esc(x.jenis) || "-"}</span></td>
       <td>${bulanOf(x.mulai)}</td>
       <td>${fmt(x.mulai)} – ${fmt(x.selesai)}</td>
       <td>${esc(x.surat) || "-"}${x.link ? `<div><a href="${esc(x.link)}" target="_blank" rel="noopener">Lihat PDF</a></div>` : ""}</td>
