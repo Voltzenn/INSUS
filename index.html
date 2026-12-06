@@ -122,6 +122,18 @@ select{max-width:100%}
 #detailBox .beban-bar{background:rgba(255,255,255,.45);box-shadow:inset 0 1px 2px rgba(20,22,40,.12),0 1px 0 rgba(255,255,255,.8)}
 #detailBox .tl-isi{background:linear-gradient(160deg,rgba(255,255,255,.6),rgba(255,255,255,.2));backdrop-filter:blur(12px) saturate(160%);-webkit-backdrop-filter:blur(12px) saturate(160%);border:1.5px solid rgba(255,255,255,.9);box-shadow:0 10px 22px rgba(20,22,40,.10),inset 0 1.5px 0 #fff,inset 0 -6px 12px rgba(255,255,255,.12)}
 
+
+/* ===== Tabel lebih ringkas, kolom Ubah selalu terlihat ===== */
+table{min-width:0;width:100%}
+th,td{padding:10px 10px}
+td:nth-child(7),td:nth-child(8),td:nth-child(10){max-width:240px;word-break:break-word}
+td:nth-child(5){min-width:150px}
+th:last-child,td:last-child{position:sticky;right:0;background:rgba(255,255,255,.7);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);z-index:2;box-shadow:-6px 0 10px -6px rgba(20,22,40,.15)}
+th:last-child{z-index:3}
+
+/* ===== Samakan latar kolom Ubah dengan latar tabel ===== */
+th:last-child{background:rgba(255,255,255,.35)!important;backdrop-filter:blur(12px)}
+td:last-child{background:rgba(236,238,243,.92)!important;backdrop-filter:none;box-shadow:-6px 0 10px -6px rgba(20,22,40,.12)}
 </style>
 </head>
 <body>
@@ -399,7 +411,7 @@ async function loadAll(){
 
     const res = await apiGet();
     if(!res.ok) throw new Error(res.error || "Gagal memuat register");
-    data = res.data.sort((a,b) => (b.mulai||"").localeCompare(a.mulai||"") || (+b.no||0)-(+a.no||0));
+    data = res.data.sort((a,b) => (+b.no||0)-(+a.no||0));
 
     render();
     setStatus(`Data dimuat: ${data.length} kegiatan`);
