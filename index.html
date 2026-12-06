@@ -7,7 +7,7 @@
 
 
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&display=swap" rel="stylesheet">
-<title>SIRESUS - Register Pengawasan Irsus</title>
+<title>SIREXUS - Sistem Register x Irbansus</title>
 <style>
 :root{--ink:#15161c;--muted:#5b6470;--rim:rgba(255,255,255,.95)}
 *{box-sizing:border-box}
@@ -137,11 +137,68 @@ td:last-child{background:rgba(236,238,243,.92)!important;backdrop-filter:none;bo
 
 /* ===== Uraian lebih lebar ===== */
 td:nth-child(7){min-width:300px;max-width:440px}
+
+/* ===== Tim pemeriksa lebih lebar ===== */
+td:nth-child(8){min-width:300px;max-width:440px}
+
+/* ===== Atur lebar kolom: LHP lebih lebar, Jenis ringkas, Bulan sedikit lebar ===== */
+td:nth-child(10){min-width:180px;max-width:260px}
+th:nth-child(3),td:nth-child(3){white-space:nowrap;width:1%}
+th:nth-child(4),td:nth-child(4){min-width:90px;white-space:nowrap}
+
+/* ===== Menu garis tiga ===== */
+.hero{position:relative;padding-left:70px!important}
+.menu-btn{position:absolute;left:18px;top:22px;width:40px;height:40px;padding:0;border-radius:14px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;z-index:5}
+.menu-btn span{display:block;width:18px;height:2px;border-radius:2px;background:#1d2530}
+.drawer-ov{position:fixed;inset:0;background:rgba(20,22,40,.15);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .2s;z-index:40}
+.drawer-ov.open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:12px;left:12px;bottom:12px;width:270px;border-radius:26px;padding:20px 16px;z-index:50;transform:translateX(-115%);transition:transform .3s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;gap:8px;background:linear-gradient(160deg,rgba(255,255,255,.7),rgba(255,255,255,.35))!important;backdrop-filter:blur(26px) saturate(180%)!important;-webkit-backdrop-filter:blur(26px) saturate(180%)!important}
+.drawer.open{transform:translateX(0)}
+.drawer-head{font-weight:700;font-size:16px;margin:4px 6px 10px}
+.drawer-item{width:100%;text-align:left;border-radius:16px;padding:12px 16px;font-size:14px;font-weight:500;box-shadow:0 4px 12px rgba(20,22,40,.08),inset 0 1px 0 #fff}
+
+.lhp-tahun{margin-bottom:18px}
+.lhp-judul-tahun{font-size:18px;font-weight:700;margin-bottom:8px}
+.lhp-jenis{margin:0 0 12px 4px;padding-left:12px;border-left:2px solid rgba(255,255,255,.9)}
+.lhp-jenis-nama{margin-bottom:6px}
+.lhp-row{display:grid;grid-template-columns:200px 1fr;gap:10px;padding:8px 10px;border-radius:14px;background:rgba(255,255,255,.3);border:1px solid rgba(255,255,255,.8);margin-bottom:6px;font-size:13px}
+.lhp-no{font-weight:700;font-variant-numeric:tabular-nums}
+@media (max-width:600px){.lhp-row{grid-template-columns:1fr}}
+
+.drawer{overflow:auto}
+.drawer-item.on{background:rgba(255,255,255,.85)}
+.lhp-list{display:flex;flex-direction:column;gap:6px;max-height:50vh;overflow:auto;margin:2px 0 8px}
+.lhp-row2{padding:8px 12px;border-radius:14px;background:rgba(255,255,255,.3);border:1px solid rgba(255,255,255,.8)}
+.lhp-no2{font-weight:700;font-size:13px;font-variant-numeric:tabular-nums}
+
+/* ===== Tombol muat ulang berbentuk simbol ===== */
+#btnReload{width:42px;height:42px;padding:0;border-radius:50%;font-size:20px;line-height:1;display:inline-flex;align-items:center;justify-content:center}
+
+/* ===== Baris LHP masih proses: satu warna per baris, kaca abu-abu ===== */
+tr.lhp-proses td{background:rgba(150,160,172,.18)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+tr.lhp-proses td:last-child{background:rgba(196,202,210,.72)!important}
+tr.lhp-proses .badge{background:rgba(214,219,226,.75);border-color:rgba(255,255,255,.85)}
+.drawer-item#btnLhpProses{margin-bottom:6px;font-weight:600}
+
+
+
+
+/* ===== Tabel dirapetin: lebar mengikuti isi, tanpa ruang kosong ===== */
+table{width:auto!important;min-width:0!important}
+th,td{padding:8px 10px!important}
+.card{overflow:auto}
 </style>
 </head>
 <body>
+<button class="menu-btn" id="btnMenu" aria-label="Menu"><span></span><span></span><span></span></button>
+<div class="drawer-ov" id="drawerOv"></div>
+<aside class="drawer glass" id="drawer">
+  <div class="drawer-head">LHP</div>
+  <button class="drawer-item" id="btnLhpProses" onclick="toggleLhpProses()"></button>
+  <div id="lhpMenu" style="display:flex;flex-direction:column;gap:8px"></div>
+</aside>
 <div class="wrap">
-  <div class="hero"><h1>SIRESUS</h1><p class="sub" style="margin-bottom:4px">Sistem Register Irbansus</p>
+  <div class="hero"><h1>SIREXUS</h1><p class="sub" style="margin-bottom:4px">Sistem Register x Irbansus</p>
   <p class="sub">Data penugasan pengawasan Inspektorat Aceh</p></div>
 
   <div class="stats" id="stats"></div>
@@ -154,14 +211,14 @@ td:nth-child(7){min-width:300px;max-width:440px}
     <select id="fJenis"></select>
     <select id="fBulan"></select>
     <button class="primary" id="btnAdd">+ Tambah</button>
-    <button id="btnReload">Muat ulang</button>
+    <button id="btnReload" title="Muat ulang" aria-label="Muat ulang">↻</button>
   </div>
 
   <div class="card glass">
     <table>
       <thead>
         <tr>
-          <th>No</th><th>Sumber</th><th>Jenis</th><th>Bulan</th><th>Masa Pemeriksaan</th>
+          <th>No</th><th>Sumber</th><th>Jenis</th><th>Bulan</th><th>Tanggal ST</th>
           <th>Nomor Surat Tugas</th><th>Uraian Kegiatan</th><th>Tim Pemeriksa</th>
           <th>Status</th><th>Nomor LHP</th><th></th>
         </tr>
@@ -455,6 +512,7 @@ function renderTable(){
   const b = $("fBulan").value;
   const rows = data.filter(x => {
     if(j && x.jenis !== j) return false;
+    if(lhpProses && x.lhp) return false;
     const th = $("fTahun").value;
     if(th && (x.mulai||"").slice(0,4) !== th) return false;
     if(b && x.mulai && (+x.mulai.split("-")[1]) !== +b) return false;
@@ -462,12 +520,12 @@ function renderTable(){
     return true;
   });
   $("tbody").innerHTML = rows.length ? rows.map(x => `
-    <tr>
+    <tr class="${x.lhp ? "" : "lhp-proses"}">
       <td>${esc(x.no) || "-"}</td>
       <td>${esc(x.sumber) || "-"}</td>
       <td><span class="badge ${esc(x.jenis)}">${esc(x.jenis) || "-"}</span></td>
       <td>${bulanOf(x.mulai)}</td>
-      <td>${fmt(x.mulai)} – ${fmt(x.selesai)}</td>
+      <td>${fmt(x.tglSurat)}</td>
       <td>${esc(x.surat) || "-"}${x.link ? `<div><a href="${esc(x.link)}" target="_blank" rel="noopener">Lihat PDF</a></div>` : ""}</td>
       <td>${esc(x.uraian) || "-"}</td>
       <td>${timHtml(x.tim)}</td>
@@ -484,6 +542,7 @@ function dataTerfilter(){
   const th = $("fTahun").value;
   return data.filter(x => {
     if(j && x.jenis !== j) return false;
+    if(lhpProses && x.lhp) return false;
     if(th && (x.mulai||"").slice(0,4) !== th) return false;
     if(b && x.mulai && (+x.mulai.split("-")[1]) !== +b) return false;
     if(q && ![x.uraian,x.surat,x.lhp,x.sumber,x.jenis,x.tim].join(" ").toLowerCase().includes(q)) return false;
@@ -501,11 +560,24 @@ function bukaDetail(nama){
   detailOpen = detailOpen === nama ? "" : nama;
   renderDetail();
 }
+function cocokPegawai(nama){
+  const a = tokens(nama);
+  let best = null, skor = 0, seri = false;
+  pegawai.forEach(p => {
+    const b = new Set(tokens(p));
+    const s = a.filter(t => b.has(t)).length;
+    if(s > skor){ skor = s; best = p; seri = false; }
+    else if(s === skor && s > 0) seri = true;
+  });
+  if(!best) return nama;
+  if(skor >= 2 || (skor === 1 && !seri)) return best;
+  return nama;
+}
 function isiBeban(){
   const hitung = {};
   dataTerfilter().forEach(x => {
     const t = parseTimStr(x.tim);
-    [t.dalnis, t.kt, ...t.anggota].filter(Boolean).forEach(n => { hitung[n] = (hitung[n]||0) + 1; });
+    [t.dalnis, t.kt, ...t.anggota].filter(Boolean).map(cocokPegawai).forEach(n => { hitung[n] = (hitung[n]||0) + 1; });
   });
   const urut = Object.entries(hitung).sort((a,b) => b[1]-a[1] || a[0].localeCompare(b[0],"id"));
   const maks = urut.length ? urut[0][1] : 1;
@@ -547,6 +619,8 @@ function render(){
   renderTimeline();
   renderFilters();
   renderTable();
+  renderLhpMenu();
+  renderLhpBtn();
 }
 
 // ===== Form =====
@@ -688,6 +762,59 @@ $("btnNo").onclick = () => $("confirmBox").classList.remove("show");
 $("btnYes").onclick = deleteRow;
 $("overlay").onclick = e => { if(e.target.id === "overlay") closeForm(); };
 ["search","fTahun","fJenis","fBulan"].forEach(id => $(id).addEventListener("input", renderFiltered));
+
+initTimEvents();
+let lhpProses = false;
+function toggleLhpProses(){
+  lhpProses = !lhpProses;
+  renderLhpBtn();
+  renderFiltered();
+}
+function renderLhpBtn(){
+  const n = data.filter(x => !x.lhp).length;
+  const b = $("btnLhpProses");
+  b.classList.toggle("on", lhpProses);
+  b.innerHTML = `<span>LHP masih proses</span> <span class="muted" style="float:right">${n}</span>`;
+}
+// ===== Menu LHP per jenis =====
+let lhpBuka = "";
+function toggleLhpJenis(j){
+  lhpBuka = lhpBuka === j ? "" : j;
+  renderLhpMenu();
+}
+function renderLhpMenu(){
+  const grup = {};
+  data.filter(x => x.lhp).forEach(x => {
+    const j = x.jenis || "Tanpa jenis";
+    (grup[j] = grup[j] || []).push(x);
+  });
+  const jenisList = Object.keys(grup).sort((a,b) => a.localeCompare(b,"id"));
+  if(!jenisList.length){
+    $("lhpMenu").innerHTML = `<div class="muted" style="padding:8px 6px">Belum ada nomor LHP.</div>`;
+    return;
+  }
+  $("lhpMenu").innerHTML = jenisList.map(j => {
+    const buka = lhpBuka === j;
+    const rows = grup[j].slice().sort((a,b) => (b.tglLhp||b.mulai||"").localeCompare(a.tglLhp||a.mulai||"") || a.lhp.localeCompare(b.lhp));
+    const isi = buka
+      ? `<div class="lhp-list">` + rows.map(x => {
+          const u = x.uraian || "";
+          return `<div class="lhp-row2"><div class="lhp-no2">${esc(x.lhp)}</div><div class="muted" style="font-size:12px">${esc(x.surat || "-")} · ${fmt(x.tglLhp)}</div><div style="font-size:12px">${esc(u.slice(0,70))}${u.length > 70 ? "…" : ""}</div></div>`;
+        }).join("") + `</div>`
+      : "";
+    return `<button class="drawer-item${buka ? " on" : ""}" onclick="toggleLhpJenis('${esc(j)}')"><span>LHP ${esc(j)}</span> <span class="muted" style="float:right">${rows.length}</span></button>${isi}`;
+  }).join("");
+}
+
+// ===== Menu garis tiga =====
+function bukaMenu(buka){
+  if(buka) renderLhpMenu();
+  $("drawer").classList.toggle("open", buka);
+  $("drawerOv").classList.toggle("open", buka);
+}
+
+$("btnMenu").onclick = () => bukaMenu(!$("drawer").classList.contains("open"));
+$("drawerOv").onclick = () => bukaMenu(false);
 
 initTimEvents();
 loadAll();
