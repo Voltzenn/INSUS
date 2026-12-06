@@ -134,6 +134,9 @@ th:last-child{z-index:3}
 /* ===== Samakan latar kolom Ubah dengan latar tabel ===== */
 th:last-child{background:rgba(255,255,255,.35)!important;backdrop-filter:blur(12px)}
 td:last-child{background:rgba(236,238,243,.92)!important;backdrop-filter:none;box-shadow:-6px 0 10px -6px rgba(20,22,40,.12)}
+
+/* ===== Uraian lebih lebar ===== */
+td:nth-child(7){min-width:300px;max-width:440px}
 </style>
 </head>
 <body>
@@ -358,6 +361,16 @@ function removeAnggota(i){
 function parseTimStr(s){
   const t = {pj:"", ppj:"", dalnis:"", kt:"", anggota:[]};
   String(s || "").split("\n").map(x => x.trim()).filter(Boolean).forEach(line => {
+    const num = line.match(/^(\d{1,2})[.)]\s*(.+)$/);
+    if(num){
+      const n = +num[1], v = num[2].trim();
+      if(n === 1) t.pj = v;
+      else if(n === 2) t.ppj = v;
+      else if(n === 3) t.dalnis = v;
+      else if(n === 4) t.kt = v;
+      else t.anggota.push(v);
+      return;
+    }
     const m = line.match(/^(PJ|PPJ|Dalnis|KT|Anggota)\s*:\s*(.*)$/i);
     if(!m){
       line.split(";").map(x => x.trim()).filter(Boolean).forEach(n => t.anggota.push(n));
@@ -371,11 +384,8 @@ function parseTimStr(s){
 }
 function serializeTim(){
   const lines = [];
-  if(tim.pj) lines.push("PJ: " + tim.pj);
-  if(tim.ppj) lines.push("PPJ: " + tim.ppj);
-  if(tim.dalnis) lines.push("Dalnis: " + tim.dalnis);
-  if(tim.kt) lines.push("KT: " + tim.kt);
-  if(tim.anggota.length) lines.push("Anggota: " + tim.anggota.join(" | "));
+  [tim.pj, tim.ppj, tim.dalnis, tim.kt].forEach((n,i) => { if(n) lines.push(`${i+1}. ${n}`); });
+  tim.anggota.forEach((n,j) => lines.push(`${5+j}. ${n}`));
   return lines.join("\n");
 }
 function loadTimForm(s){
@@ -385,11 +395,8 @@ function loadTimForm(s){
 function timHtml(s){
   const t = parseTimStr(s);
   const rows = [];
-  if(t.pj) rows.push(`<b>PJ</b>: ${esc(t.pj)}`);
-  if(t.ppj) rows.push(`<b>PPJ</b>: ${esc(t.ppj)}`);
-  if(t.dalnis) rows.push(`<b>Dalnis</b>: ${esc(t.dalnis)}`);
-  if(t.kt) rows.push(`<b>KT</b>: ${esc(t.kt)}`);
-  if(t.anggota.length) rows.push(`<b>Anggota</b>: ${t.anggota.map(n => esc(n)).join("; ")}`);
+  [t.pj, t.ppj, t.dalnis, t.kt].forEach((n,i) => { if(n) rows.push(`${i+1}. ${esc(n)}`); });
+  t.anggota.forEach((n,j) => rows.push(`${5+j}. ${esc(n)}`));
   return rows.length ? rows.join("<br>") : "-";
 }
 function initTimEvents(){
