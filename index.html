@@ -136,13 +136,14 @@ th:last-child{background:rgba(255,255,255,.35)!important;backdrop-filter:blur(12
 td:last-child{background:rgba(236,238,243,.92)!important;backdrop-filter:none;box-shadow:-6px 0 10px -6px rgba(20,22,40,.12)}
 
 /* ===== Uraian lebih lebar ===== */
-td:nth-child(7){min-width:300px;max-width:440px}
+td:nth-child(6){min-width:300px;max-width:440px}
 
 /* ===== Tim pemeriksa lebih lebar ===== */
-td:nth-child(8){min-width:300px;max-width:440px}
+td:nth-child(7){min-width:300px;max-width:440px}
 
 /* ===== Atur lebar kolom: LHP lebih lebar, Jenis ringkas, Bulan sedikit lebar ===== */
-td:nth-child(10){min-width:180px;max-width:260px}
+td:nth-child(9){min-width:180px;max-width:260px}
+td:nth-child(10),th:nth-child(10){white-space:nowrap}
 th:nth-child(3),td:nth-child(3){white-space:nowrap;width:1%}
 th:nth-child(4),td:nth-child(4){min-width:90px;white-space:nowrap}
 
@@ -218,9 +219,9 @@ th,td{padding:8px 10px!important}
     <table>
       <thead>
         <tr>
-          <th>No</th><th>Sumber</th><th>Jenis</th><th>Bulan</th><th>Tanggal ST</th>
+          <th>No</th><th>Sumber</th><th>Jenis</th><th>Tanggal ST</th>
           <th>Nomor Surat Tugas</th><th>Uraian Kegiatan</th><th>Tim Pemeriksa</th>
-          <th>Status</th><th>Nomor LHP</th><th></th>
+          <th>Status</th><th>Nomor LHP</th><th>Tanggal LHP</th><th></th>
         </tr>
       </thead>
       <tbody id="tbody"></tbody>
@@ -261,6 +262,7 @@ th,td{padding:8px 10px!important}
       </div>
       <div class="field"><label>Nomor LHP / alasan proses</label><input type="text" id="lhp"></div>
       <div class="field"><label>Tanggal LHP</label><input type="date" id="tglLhp"></div>
+      <div class="field full"><label>Gabung ke LHP dari ST induk (opsional)</label><select id="gabung"></select></div>
     </div>
     <div class="confirm" id="confirmBox">
       <span>Yakin ingin menghapus kegiatan ini?</span>
@@ -524,13 +526,13 @@ function renderTable(){
       <td>${esc(x.no) || "-"}</td>
       <td>${esc(x.sumber) || "-"}</td>
       <td><span class="badge ${esc(x.jenis)}">${esc(x.jenis) || "-"}</span></td>
-      <td>${bulanOf(x.mulai)}</td>
       <td>${fmt(x.tglSurat)}</td>
       <td>${esc(x.surat) || "-"}${x.link ? `<div><a href="${esc(x.link)}" target="_blank" rel="noopener">Lihat PDF</a></div>` : ""}</td>
       <td>${esc(x.uraian) || "-"}</td>
       <td>${timHtml(x.tim)}</td>
       <td>${esc(x.status || "Proses")}</td>
-      <td>${esc(x.lhp) || '<span class="muted">-</span>'}${x.tglLhp ? `<div class="muted">${fmt(x.tglLhp)}</div>` : ""}</td>
+      <td>${esc(x.lhp) || '<span class="muted">-</span>'}</td>
+      <td>${fmt(x.tglLhp)}</td>
       <td><button class="small" onclick="openForm(${x.row})">Ubah</button></td>
     </tr>`).join("")
     : `<tr><td colspan="11" class="empty">Tidak ada data yang cocok.</td></tr>`;
@@ -638,7 +640,10 @@ function openForm(row){
   $("tglSurat").value = x.tglSurat || "";
   $("uraian").value = x.uraian || "";
   $("status_f").value = x.status || "Proses";
-  $("lhp").value = x.lhp || "";
+  isiGabung();
+  const g = (x.lhp || "").match(/^Gabung ST (.+)$/i);
+  $("gabung").value = g ? g[1] : "";
+  $("lhp").value = g ? "" : (x.lhp || "");
   $("tglLhp").value = x.tglLhp || "";
   $("pdf").value = "";
   $("pdfInfo").innerHTML = x.link ? `PDF sudah ada. <a href="${esc(x.link)}" target="_blank" rel="noopener">Lihat</a>. Pilih file baru hanya jika ingin menggantinya.` : "";
@@ -660,8 +665,8 @@ async function saveForm(){
     uraian: $("uraian").value.trim(),
     tim: serializeTim(),
     status: $("status_f").value || "Proses",
-    lhp: $("lhp").value.trim(),
-    tglLhp: $("tglLhp").value
+    lhp: $("gabung").value ? "Gabung ST " + $("gabung").value : $("lhp").value.trim(),
+    tglLhp: $("gabung").value ? ((indukLhp($("gabung").value) || {}).tglLhp || "") : $("tglLhp").value
   };
   if(!item.uraian && !item.surat){ alert("Isi minimal uraian kegiatan atau nomor surat tugas."); return; }
   if(!item.mulai || !item.selesai){ alert("Masa pemeriksaan (mulai dan selesai) wajib diisi."); return; }
@@ -776,6 +781,14 @@ function renderLhpBtn(){
   b.classList.toggle("on", lhpProses);
   b.innerHTML = `<span>LHP masih proses</span> <span class="muted" style="float:right">${n}</span>`;
 }
+// ===== Gabung ke LHP ST induk =====
+function isiGabung(){
+  const kandidat = [...new Set(data.filter(d => d.lhp && !/^Gabung ST/i.test(d.lhp) && d.surat).map(d => d.surat))];
+  $("gabung").innerHTML = `<option value="">-- tidak digabung --</option>` + kandidat.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join("");
+}
+function indukLhp(surat){
+  return data.find(d => d.surat === surat && d.lhp && !/^Gabung ST/i.test(d.lhp));
+}
 // ===== Menu LHP per jenis =====
 let lhpBuka = "";
 function toggleLhpJenis(j){
@@ -784,7 +797,7 @@ function toggleLhpJenis(j){
 }
 function renderLhpMenu(){
   const grup = {};
-  data.filter(x => x.lhp).forEach(x => {
+  data.filter(x => x.lhp && !/^Gabung ST/i.test(x.lhp)).forEach(x => {
     const j = x.jenis || "Tanpa jenis";
     (grup[j] = grup[j] || []).push(x);
   });
