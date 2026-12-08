@@ -188,6 +188,9 @@ tr.lhp-proses .badge{background:rgba(214,219,226,.75);border-color:rgba(255,255,
 table{width:auto!important;min-width:0!important}
 th,td{padding:8px 10px!important}
 .card{overflow:auto}
+
+/* ===== Kolom Status tidak terpotong ===== */
+th:nth-child(8),td:nth-child(8){min-width:90px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -243,10 +246,11 @@ th,td{padding:8px 10px!important}
       <div class="field full"><label>Uraian kegiatan</label><textarea id="uraian"></textarea></div>
       <div class="field full"><label>Tim pemeriksa</label>
         <div class="grid2 roles">
-          <div class="field"><label>PJ (Penanggung Jawab)</label><select id="tPJ"></select><div id="mBox_pj"></div></div>
-          <div class="field"><label>PPJ (Pembantu PJ)</label><select id="tPPJ"></select><div id="mBox_ppj"></div></div>
-          <div class="field"><label>Dalnis (Pengendali Teknis)</label><select id="tDalnis"></select><div id="mBox_dalnis"></div></div>
-          <div class="field"><label>KT (Ketua Tim)</label><select id="tKT"></select><div id="mBox_kt"></div></div>
+          <div class="field role-std"><label>PJ (Penanggung Jawab)</label><select id="tPJ"></select><div id="mBox_pj"></div></div>
+          <div class="field role-std"><label>PPJ (Pembantu PJ)</label><select id="tPPJ"></select><div id="mBox_ppj"></div></div>
+          <div class="field role-std"><label>Dalnis (Pengendali Teknis)</label><select id="tDalnis"></select><div id="mBox_dalnis"></div></div>
+          <div class="field role-std"><label>KT (Ketua Tim)</label><select id="tKT"></select><div id="mBox_kt"></div></div>
+          <div class="field role-ahli" style="display:none"><label>Ahli (Pemberi Keterangan Ahli)</label><select id="tAhli"></select><div id="mBox_ahli"></div></div>
         </div>
         <label style="font-size:12px;color:#6b7280">Anggota tim (jumlah menyesuaikan)</label>
         <div class="tim-add"><select id="tAnggota"></select><button type="button" id="btnAnggotaAdd">Tambah</button></div>
@@ -333,12 +337,12 @@ async function apiPost(payload){
 
 // ===== Dropdown & tim pemeriksa =====
 const SUMBER = ["Pengaduan","Permintaan APH","Permintaan Pimpinan","MCP KPK","Lainnya"];
-const JENIS = ["ADTTL","PKKN","AI","Reviu","Telaah Sejawat","Monitoring","Zona Integritas","Lainnya"];
+const JENIS = ["ADTTL","PKKN","AI","Reviu","Telaah Sejawat","Monitoring","Zona Integritas","Bantuan Ahli","Lainnya"];
 const ROLE_OPTS = {
   pj: ["Dr. T. Aznal Zahri, S.STP, M.Si"],
   ppj: ["Hamam, SE, CGCAE, CROP, CIISA"]
 };
-let tim = {pj:"", ppj:"", dalnis:"", kt:"", anggota:[]};
+let tim = {pj:"", ppj:"", dalnis:"", kt:"", ahli:"", anggota:[]};
 
 function fillSelect(id, list, value){
   const items = [...list];
@@ -349,7 +353,7 @@ function fillSelect(id, list, value){
 
 // Pilihan untuk satu peran: tidak termasuk nama yang sudah dipakai peran lain
 function poolFor(role){
-  const used = new Set([tim.pj, tim.ppj, tim.dalnis, tim.kt, ...tim.anggota].filter(Boolean));
+  const used = new Set([tim.pj, tim.ppj, tim.dalnis, tim.kt, tim.ahli, ...tim.anggota].filter(Boolean));
   if(role !== "anggota" && tim[role]) used.delete(tim[role]);
   const base = ROLE_OPTS[role] || pegawai;
   return [...base].filter(n => !used.has(n)).sort((a,b) => a.localeCompare(b, "id"));
@@ -378,6 +382,8 @@ function renderTimUI(){
   fillRole("tPPJ", "ppj");
   fillRole("tDalnis", "dalnis");
   fillRole("tKT", "kt");
+  fillRole("tAhli", "ahli");
+  $("mBox_ahli").innerHTML = manualRow("ahli");
   $("tAnggota").innerHTML = `<option value="">-- pilih anggota --</option>` +
     poolFor("anggota").map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join("") +
     `<option value="${MANUAL}">✎ Ketik nama lain...</option>`;
@@ -385,7 +391,7 @@ function renderTimUI(){
   $("timChips").innerHTML = tim.anggota.length
     ? tim.anggota.map((n,i) => `<span class="chip">${esc(n)} <button type="button" onclick="removeAnggota(${i})" title="Hapus">×</button></span>`).join("")
     : '<span class="muted">Belum ada anggota.</span>';
-  const total = ["pj","ppj","dalnis","kt"].filter(r => tim[r]).length + tim.anggota.length;
+  const total = ["pj","ppj","dalnis","kt","ahli"].filter(r => tim[r]).length + tim.anggota.length;
   $("timCount").textContent = `Jumlah tim: ${total} orang`;
 }
 function setRole(role, v){
@@ -418,7 +424,7 @@ function removeAnggota(i){
   renderTimUI();
 }
 function parseTimStr(s){
-  const t = {pj:"", ppj:"", dalnis:"", kt:"", anggota:[]};
+  const t = {pj:"", ppj:"", dalnis:"", kt:"", ahli:"", anggota:[]};
   String(s || "").split("\n").map(x => x.trim()).filter(Boolean).forEach(line => {
     const num = line.match(/^(\d{1,2})[.)]\s*(.+)$/);
     if(num){
@@ -430,7 +436,7 @@ function parseTimStr(s){
       else t.anggota.push(v);
       return;
     }
-    const m = line.match(/^(PJ|PPJ|Dalnis|KT|Anggota)\s*:\s*(.*)$/i);
+    const m = line.match(/^(PJ|PPJ|Dalnis|KT|Ahli|Anggota)\s*:\s*(.*)$/i);
     if(!m){
       line.split(";").map(x => x.trim()).filter(Boolean).forEach(n => t.anggota.push(n));
       return;
@@ -441,8 +447,21 @@ function parseTimStr(s){
   });
   return t;
 }
+function isBantuanAhli(){
+  return $("jenis").value === "Bantuan Ahli";
+}
+function refreshTimMode(){
+  const ahli = isBantuanAhli();
+  document.querySelectorAll(".role-std").forEach(el => el.style.display = ahli ? "none" : "");
+  document.querySelectorAll(".role-ahli").forEach(el => el.style.display = ahli ? "" : "none");
+}
 function serializeTim(){
   const lines = [];
+  if(isBantuanAhli()){
+    if(tim.ahli) lines.push("Ahli: " + tim.ahli);
+    if(tim.anggota.length) lines.push("Anggota: " + tim.anggota.join(" | "));
+    return lines.join("\n");
+  }
   [tim.pj, tim.ppj, tim.dalnis, tim.kt].forEach((n,i) => { if(n) lines.push(`${i+1}. ${n}`); });
   tim.anggota.forEach((n,j) => lines.push(`${5+j}. ${n}`));
   return lines.join("\n");
@@ -454,6 +473,7 @@ function loadTimForm(s){
 function timHtml(s){
   const t = parseTimStr(s);
   const rows = [];
+  if(t.ahli){ rows.push(`Ahli: ${esc(t.ahli)}`); if(t.anggota.length) rows.push(`Anggota: ${t.anggota.map(esc).join("; ")}`); return rows.join("<br>"); }
   [t.pj, t.ppj, t.dalnis, t.kt].forEach((n,i) => { if(n) rows.push(`${i+1}. ${esc(n)}`); });
   t.anggota.forEach((n,j) => rows.push(`${5+j}. ${esc(n)}`));
   return rows.length ? rows.join("<br>") : "-";
@@ -463,6 +483,8 @@ function initTimEvents(){
   $("tPPJ").onchange = e => setRole("ppj", e.target.value);
   $("tDalnis").onchange = e => setRole("dalnis", e.target.value);
   $("tKT").onchange = e => setRole("kt", e.target.value);
+  $("tAhli").onchange = e => setRole("ahli", e.target.value);
+  $("jenis").addEventListener("change", refreshTimMode);
   $("btnAnggotaAdd").onclick = addAnggota;
 }
 
@@ -634,6 +656,7 @@ function openForm(row){
   $("formTitle").textContent = isNew ? "Tambah Kegiatan" : "Ubah Kegiatan";
   fillSelect("sumber", SUMBER, x.sumber || "");
   fillSelect("jenis", JENIS, x.jenis || "");
+  refreshTimMode();
   $("mulai").value = x.mulai || "";
   $("selesai").value = x.selesai || "";
   $("surat").value = x.surat || "";
@@ -728,6 +751,7 @@ function applyST(d){
   if(d.selesai) $("selesai").value = d.selesai;
   if(d.uraian) $("uraian").value = d.uraian;
   if(d.jenis) fillSelect("jenis", JENIS, d.jenis);
+  refreshTimMode();
   const pool = [...pegawai, ...ROLE_OPTS.pj];
   const t = d.tim || {};
   tim = {
@@ -735,6 +759,7 @@ function applyST(d){
     ppj: t.ppj ? cocokkan(t.ppj, pool) : "",
     dalnis: t.dalnis ? cocokkan(t.dalnis, pool) : "",
     kt: t.kt ? cocokkan(t.kt, pool) : "",
+    ahli: t.ahli ? cocokkan(t.ahli, pool) : "",
     anggota: (t.anggota || []).map(n => cocokkan(n, pool))
   };
   renderTimUI();
