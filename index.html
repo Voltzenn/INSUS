@@ -310,7 +310,7 @@ tr .badge.tunda.merah{background:rgba(244,63,94,.28);border-color:rgba(225,29,72
       <div class="field"><label>Masa pemeriksaan selesai *</label><input type="date" id="selesai"></div>
       <div class="field full"><label>Uraian kegiatan</label><textarea id="uraian"></textarea></div>
       <div class="field full"><label style="font-weight:600">Perjalanan dinas (untuk SPPD otomatis)</label></div>
-      <div class="field"><label>Tempat tujuan (Banda Aceh = dalam kota)</label><input type="text" id="tujuan" placeholder="Banda Aceh"></div>
+      <div class="field"><label>Tempat tujuan (Banda Aceh = dalam kota)</label><input type="text" id="tujuan" placeholder="wajib diisi, mis. Pidie atau Banda Aceh"></div>
       <div class="field"><label>Alat angkutan</label><input type="text" id="angkut" list="dlAngkut"><datalist id="dlAngkut"><option>Mobil Dinas</option><option>Kendaraan Dinas dan Kapal Laut</option><option>Pesawat Udara</option><option>Bus Umum</option><option>Kapal Laut</option></datalist></div>
       <div class="field"><label>Pejabat pemberi perintah</label><input type="text" id="pemberi" list="dlPemberi"><datalist id="dlPemberi"><option>Inspektur Aceh</option><option>Plh. Inspektur Aceh</option><option>Plt. Inspektur Aceh</option></datalist></div>
       <div class="field"><label>Lama perjalanan (hari)</label><input type="number" id="lama" min="1" max="365" placeholder="sesuai surat tugas"></div>
@@ -780,7 +780,7 @@ function render(){
 function openForm(row){
   editRow = row;
   const isNew = row === null;
-  const x = isNew ? {sumber:"",jenis:"",mulai:"",selesai:"",surat:"",tglSurat:"",uraian:"",tim:"",status:"",lhp:"",tglLhp:"",link:"",tujuan:"Banda Aceh",angkut:"Mobil Dinas",pemberi:"Inspektur Aceh",lama:"",jadwal:{}}
+  const x = isNew ? {sumber:"",jenis:"",mulai:"",selesai:"",surat:"",tglSurat:"",uraian:"",tim:"",status:"",lhp:"",tglLhp:"",link:"",tujuan:"",angkut:"Mobil Dinas",pemberi:"Inspektur Aceh",lama:"",jadwal:{}}
                   : data.find(d => d.row === row);
   $("formTitle").textContent = isNew ? "Tambah Kegiatan" : "Ubah Kegiatan";
   fillSelect("sumber", SUMBER, x.sumber || "");
@@ -791,7 +791,7 @@ function openForm(row){
   $("surat").value = x.surat || "";
   $("tglSurat").value = x.tglSurat || "";
   $("uraian").value = x.uraian || "";
-  $("tujuan").value = x.tujuan || "Banda Aceh";
+  $("tujuan").value = x.tujuan || "";
   $("angkut").value = x.angkut || "Mobil Dinas";
   $("pemberi").value = x.pemberi || "Inspektur Aceh";
   $("lama").value = x.lama || "";
@@ -821,7 +821,7 @@ async function saveForm(){
     tglSurat: $("tglSurat").value,
     uraian: $("uraian").value.trim(),
     tim: serializeTim(),
-    tujuan: $("tujuan").value.trim() || "Banda Aceh",
+    tujuan: $("tujuan").value.trim(),
     angkut: $("angkut").value.trim(),
     pemberi: $("pemberi").value.trim(),
     lama: $("lama").value ? Number($("lama").value) : "",
@@ -941,7 +941,7 @@ $("pdf").addEventListener("change", async e => {
     const res = await apiPost({action:"bacaST", pdf: b64});
     if(!res.ok) throw new Error(res.error || "Gagal membaca PDF");
     applyST(res.data);
-    setStatus("PDF terbaca. Periksa isiannya, lalu klik Simpan.");
+    setStatus($("tujuan").value ? "PDF terbaca. Periksa isiannya (terutama tempat tujuan: " + $("tujuan").value + "), lalu klik Simpan." : "PDF terbaca, tetapi tempat tujuan tidak terdeteksi. Isi manual, lalu klik Simpan.");
   }catch(err){
     setStatus("Gagal membaca PDF: " + err.message + ". Isi manual saja.", true);
   }
