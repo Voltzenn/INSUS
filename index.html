@@ -191,6 +191,26 @@ th,td{padding:8px 10px!important}
 
 /* ===== Kolom Status tidak terpotong ===== */
 th:nth-child(8),td:nth-child(8){min-width:90px;white-space:nowrap}
+
+/* ===== LHP tertunda ===== */
+tr .badge.tunda{background:rgba(251,191,36,.38);border-color:rgba(245,158,11,.7);color:#7c4a03;font-size:11px;margin-top:4px}
+tr .badge.tunda.merah{background:rgba(244,63,94,.28);border-color:rgba(225,29,72,.6);color:#9f1239}
+.stat.klik{cursor:pointer}
+.stat.klik.on{outline:2px solid rgba(225,29,72,.5)}
+
+/* ===== Login, bilah pengguna, kelola akun ===== */
+#loginOv{z-index:80;background:rgba(230,232,238,.94)}
+.userbar{display:none;position:absolute;right:20px;top:20px;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end;max-width:60%}
+.userbar #userInfo{font-size:13px;font-weight:500;margin-right:4px}
+#sandiOv{z-index:70}
+#adminOv{z-index:60}
+.akun-row{display:grid;grid-template-columns:1fr 1.3fr 110px auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(20,22,40,.07);font-size:13px}
+.akun-aksi{display:flex;gap:6px;flex-wrap:wrap}
+.modal h3{font-size:15px;margin:18px 0 8px;font-weight:600}
+@media (max-width:720px){
+  .userbar{position:static;margin-top:10px;justify-content:flex-start;max-width:none}
+  .akun-row{grid-template-columns:1fr 1fr}
+}
 </style>
 </head>
 <body>
@@ -203,7 +223,13 @@ th:nth-child(8),td:nth-child(8){min-width:90px;white-space:nowrap}
 </aside>
 <div class="wrap">
   <div class="hero"><h1>SIREXUS</h1><p class="sub" style="margin-bottom:4px">Sistem Register x Irbansus</p>
-  <p class="sub">Data penugasan pengawasan Inspektorat Aceh</p></div>
+  <p class="sub">Data penugasan pengawasan Inspektorat Aceh</p>
+  <div class="userbar" id="userBar">
+    <span id="userInfo"></span>
+    <button class="small" id="btnAkun" style="display:none">Kelola akun</button>
+    <button class="small" id="btnSandi">Ganti sandi</button>
+    <button class="small" id="btnKeluar">Keluar</button>
+  </div></div>
 
   <div class="stats" id="stats"></div>
   <div class="glass" id="detailBox" style="border-radius:24px"></div>
@@ -229,6 +255,45 @@ th:nth-child(8),td:nth-child(8){min-width:90px;white-space:nowrap}
       </thead>
       <tbody id="tbody"></tbody>
     </table>
+  </div>
+</div>
+
+<div class="overlay open" id="loginOv">
+  <div class="modal" style="max-width:380px">
+    <h2>Masuk ke SIREXUS</h2>
+    <div class="field"><label>Username</label><input type="text" id="lgUser" autocomplete="username" autocapitalize="none"></div>
+    <div class="field"><label>Kata sandi</label><input type="password" id="lgPass" autocomplete="current-password"></div>
+    <div id="lgErr" class="status error"></div>
+    <div class="actions"><button class="primary" id="btnLogin">Masuk</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="sandiOv">
+  <div class="modal" style="max-width:380px">
+    <h2>Ganti kata sandi</h2>
+    <div class="field"><label>Kata sandi lama</label><input type="password" id="sdLama" autocomplete="current-password"></div>
+    <div class="field"><label>Kata sandi baru (minimal 8 karakter)</label><input type="password" id="sdBaru" autocomplete="new-password"></div>
+    <div class="field"><label>Ulangi kata sandi baru</label><input type="password" id="sdUlang" autocomplete="new-password"></div>
+    <div id="sdErr" class="status error"></div>
+    <div class="actions"><button id="btnSandiBatal">Batal</button><button class="primary" id="btnSandiSimpan">Simpan</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="adminOv">
+  <div class="modal">
+    <h2>Kelola akun</h2>
+    <div id="akunList"></div>
+    <h3>Tambah akun</h3>
+    <div class="grid2">
+      <div class="field"><label>Username (huruf kecil, angka, titik, garis bawah)</label><input type="text" id="akUser" autocapitalize="none"></div>
+      <div class="field"><label>Nama lengkap</label><input type="text" id="akNama"></div>
+      <div class="field"><label>Peran</label>
+        <select id="akPeran"><option value="pembaca">Pembaca</option><option value="operator">Operator</option><option value="admin">Admin</option></select>
+      </div>
+      <div class="field"><label>Kata sandi awal (minimal 8 karakter)</label><input type="password" id="akSandi" autocomplete="new-password"></div>
+    </div>
+    <div id="akErr" class="status error"></div>
+    <div class="actions"><button id="btnAkunTutup">Tutup</button><button class="primary" id="btnAkunTambah">Tambah akun</button></div>
   </div>
 </div>
 
@@ -284,10 +349,13 @@ th:nth-child(8),td:nth-child(8){min-width:90px;white-space:nowrap}
 </div>
 
 <script>
-// ====== KONFIGURASI: isi dengan URL Web App dan kata sandi dari Apps Script ======
+// ====== KONFIGURASI: isi dengan URL Web App dari Apps Script ======
 const API_URL = "https://script.google.com/macros/s/AKfycbxUworxaKs1_WMI16oQi4dbr9CVDZWkZLvW0OlS1AeL6m6OVxg2vVm9WaccyOezfNZS/exec";
-const TOKEN = "Blitzvoyager@49";
-// ==================================================================================
+// Batas hari LHP setelah masa pemeriksaan selesai. 0 = hanya tampilkan jumlah hari, tanpa warna merah.
+const BATAS_LHP_HARI = 0;
+// Jenis penugasan yang tidak menghasilkan LHP, tidak dihitung sebagai tertunda. Contoh: ["Bantuan Ahli"]
+const JENIS_TANPA_LHP = [];
+// ===================================================================
 
 const BULAN = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
 let data = [];
@@ -325,14 +393,34 @@ function readFileBase64(file){
   });
 }
 
-async function apiGet(action){
-  const extra = action ? `&action=${action}` : "";
-  const r = await fetch(`${API_URL}?token=${encodeURIComponent(TOKEN)}${extra}`);
-  return r.json();
+// ===== Sesi login =====
+const LABEL_PERAN = {pembaca:"Pembaca", operator:"Operator", admin:"Admin"};
+let sesi = null; // {token, user:{username,nama,peran}}
+function simpanSesi(s){
+  sesi = s;
+  try{ sessionStorage.setItem("sirexus_sesi", JSON.stringify(s)); }catch(e){}
 }
+function bacaSesi(){
+  try{
+    const s = JSON.parse(sessionStorage.getItem("sirexus_sesi") || "null");
+    if(s && s.token && s.user) sesi = s;
+  }catch(e){}
+}
+function hapusSesi(){
+  sesi = null;
+  try{ sessionStorage.removeItem("sirexus_sesi"); }catch(e){}
+}
+function bolehTulis(){ return !!sesi && (sesi.user.peran === "admin" || sesi.user.peran === "operator"); }
+function adalahAdmin(){ return !!sesi && sesi.user.peran === "admin"; }
+
 async function apiPost(payload){
-  const r = await fetch(API_URL, {method:"POST", body: JSON.stringify({token: TOKEN, ...payload})});
-  return r.json();
+  const r = await fetch(API_URL, {method:"POST", body: JSON.stringify({token: sesi ? sesi.token : "", ...payload})});
+  const j = await r.json();
+  if(j && j.auth === false){
+    hapusSesi();
+    tampilLogin("Sesi berakhir, silakan login lagi.");
+  }
+  return j;
 }
 
 // ===== Dropdown & tim pemeriksa =====
@@ -493,11 +581,11 @@ async function loadAll(){
   setBusy(true);
   setStatus("Memuat data dari spreadsheet...");
   try{
-    const p = await apiGet("pegawai");
+    const p = await apiPost({action:"pegawai"});
     if(!p.ok) throw new Error(p.error || "Gagal memuat pegawai");
     pegawai = p.data;
 
-    const res = await apiGet();
+    const res = await apiPost({action:"list"});
     if(!res.ok) throw new Error(res.error || "Gagal memuat register");
     data = res.data.sort((a,b) => (+b.no||0)-(+a.no||0));
 
@@ -514,8 +602,11 @@ function renderStats(){
   const selesai = data.filter(x => x.status === "Selesai").length;
   const proses = data.filter(x => !x.status || x.status === "Proses").length;
   const belumLhp = data.filter(x => x.status === "Selesai" && !x.lhp).length;
-  const items = [["Total kegiatan", data.length],["Proses", proses],["Selesai", selesai],["Belum ada LHP", belumLhp]];
-  $("stats").innerHTML = items.map(([l,n]) => `<div class="stat glass"><div class="n">${n}</div><div class="l">${l}</div></div>`).join("");
+  const tunda = data.filter(x => hariTunda(x) > 0).length;
+  const items = [["Total kegiatan", data.length],["Proses", proses],["Selesai", selesai],["Belum ada LHP", belumLhp],["LHP tertunda", tunda, true]];
+  $("stats").innerHTML = items.map(([l,n,klik]) => klik
+    ? `<div class="stat glass klik${tundaOnly ? " on" : ""}" onclick="toggleTunda()" title="Klik untuk menampilkan hanya yang tertunda"><div class="n">${n}</div><div class="l">${l}</div></div>`
+    : `<div class="stat glass"><div class="n">${n}</div><div class="l">${l}</div></div>`).join("");
 }
 function renderFilters(){
   const sj = $("fJenis"), cj = sj.value;
@@ -537,6 +628,7 @@ function renderTable(){
   const rows = data.filter(x => {
     if(j && x.jenis !== j) return false;
     if(lhpProses && x.lhp) return false;
+    if(tundaOnly && hariTunda(x) <= 0) return false;
     const th = $("fTahun").value;
     if(th && (x.mulai||"").slice(0,4) !== th) return false;
     if(b && x.mulai && (+x.mulai.split("-")[1]) !== +b) return false;
@@ -552,10 +644,10 @@ function renderTable(){
       <td>${esc(x.surat) || "-"}${x.link ? `<div><a href="${esc(x.link)}" target="_blank" rel="noopener">Lihat PDF</a></div>` : ""}</td>
       <td>${esc(x.uraian) || "-"}</td>
       <td>${timHtml(x.tim)}</td>
-      <td>${esc(x.status || "Proses")}</td>
+      <td>${esc(x.status || "Proses")}${hariTunda(x) > 0 ? `<div><span class="badge tunda${BATAS_LHP_HARI && hariTunda(x) > BATAS_LHP_HARI ? " merah" : ""}">LHP tertunda ${hariTunda(x)} hari</span></div>` : ""}</td>
       <td>${esc(x.lhp) || '<span class="muted">-</span>'}</td>
       <td>${fmt(x.tglLhp)}</td>
-      <td><button class="small" onclick="openForm(${x.row})">Ubah</button></td>
+      <td>${bolehTulis() ? `<button class="small" onclick="openForm(${x.row})">Ubah</button>` : ""}</td>
     </tr>`).join("")
     : `<tr><td colspan="11" class="empty">Tidak ada data yang cocok.</td></tr>`;
 }
@@ -567,6 +659,7 @@ function dataTerfilter(){
   return data.filter(x => {
     if(j && x.jenis !== j) return false;
     if(lhpProses && x.lhp) return false;
+    if(tundaOnly && hariTunda(x) <= 0) return false;
     if(th && (x.mulai||"").slice(0,4) !== th) return false;
     if(b && x.mulai && (+x.mulai.split("-")[1]) !== +b) return false;
     if(q && ![x.uraian,x.surat,x.lhp,x.sumber,x.jenis,x.tim].join(" ").toLowerCase().includes(q)) return false;
@@ -671,7 +764,7 @@ function openForm(row){
   $("pdf").value = "";
   $("pdfInfo").innerHTML = x.link ? `PDF sudah ada. <a href="${esc(x.link)}" target="_blank" rel="noopener">Lihat</a>. Pilih file baru hanya jika ingin menggantinya.` : "";
   loadTimForm(x.tim);
-  $("btnDelete").style.display = isNew ? "none" : "inline-block";
+  $("btnDelete").style.display = (isNew || !adalahAdmin()) ? "none" : "inline-block";
   $("confirmBox").classList.remove("show");
   $("overlay").classList.add("open");
 }
@@ -854,8 +947,136 @@ function bukaMenu(buka){
 $("btnMenu").onclick = () => bukaMenu(!$("drawer").classList.contains("open"));
 $("drawerOv").onclick = () => bukaMenu(false);
 
-initTimEvents();
-loadAll();
+// ===== LHP tertunda: masa pemeriksaan sudah lewat tetapi LHP belum terbit =====
+let tundaOnly = false;
+function hariTunda(x){
+  if(x.lhp || !x.selesai || JENIS_TANPA_LHP.includes(x.jenis)) return 0;
+  const [y,m,d] = x.selesai.split("-").map(Number);
+  const hariIni = new Date(); hariIni.setHours(0,0,0,0);
+  const n = Math.floor((hariIni - new Date(y, m-1, d)) / 86400000);
+  return n > 0 ? n : 0;
+}
+function toggleTunda(){
+  tundaOnly = !tundaOnly;
+  renderStats();
+  renderFiltered();
+}
+
+// ===== Login dan kelola akun =====
+function tampilLogin(pesan){
+  data = [];
+  $("userBar").style.display = "none";
+  $("lgErr").textContent = pesan || "";
+  $("loginOv").classList.add("open");
+  $("lgPass").value = "";
+  setTimeout(() => $("lgUser").focus(), 50);
+}
+function terapkanPeran(){
+  $("userInfo").textContent = `${sesi.user.nama || sesi.user.username} · ${LABEL_PERAN[sesi.user.peran] || sesi.user.peran}`;
+  $("btnAdd").style.display = bolehTulis() ? "" : "none";
+  $("btnAkun").style.display = adalahAdmin() ? "" : "none";
+  $("userBar").style.display = "flex";
+}
+function mulaiSesi(){
+  $("loginOv").classList.remove("open");
+  terapkanPeran();
+  loadAll();
+}
+async function doLogin(){
+  const u = $("lgUser").value.trim(), p = $("lgPass").value;
+  if(!u || !p){ $("lgErr").textContent = "Isi username dan kata sandi."; return; }
+  $("btnLogin").disabled = true;
+  $("lgErr").textContent = "Memeriksa...";
+  try{
+    const res = await apiPost({action:"login", username:u, sandi:p});
+    if(!res.ok) throw new Error(res.error || "Login gagal");
+    simpanSesi({token: res.token, user: res.user});
+    $("lgErr").textContent = "";
+    $("lgPass").value = "";
+    mulaiSesi();
+  }catch(e){
+    $("lgErr").textContent = e.message;
+  }
+  $("btnLogin").disabled = false;
+}
+function keluar(){
+  hapusSesi();
+  tampilLogin("");
+  render();
+}
+async function simpanSandi(){
+  const lama = $("sdLama").value, baru = $("sdBaru").value, ulang = $("sdUlang").value;
+  if(baru.length < 8){ $("sdErr").textContent = "Kata sandi baru minimal 8 karakter."; return; }
+  if(baru !== ulang){ $("sdErr").textContent = "Pengulangan kata sandi tidak sama."; return; }
+  setBusy(true);
+  $("sdErr").textContent = "Menyimpan...";
+  try{
+    const res = await apiPost({action:"gantiSandi", sandiLama: lama, sandiBaru: baru});
+    if(!res.ok) throw new Error(res.error || "Gagal mengganti kata sandi");
+    $("sandiOv").classList.remove("open");
+    setStatus("Kata sandi berhasil diganti.");
+  }catch(e){
+    $("sdErr").textContent = e.message;
+  }
+  setBusy(false);
+}
+async function bukaAkun(){
+  $("akErr").textContent = "";
+  $("adminOv").classList.add("open");
+  await muatAkun();
+}
+async function muatAkun(){
+  $("akunList").innerHTML = '<div class="muted">Memuat...</div>';
+  const res = await apiPost({action:"akunList"});
+  if(!res.ok){ $("akunList").innerHTML = `<div class="muted">${esc(res.error || "Gagal memuat akun")}</div>`; return; }
+  $("akunList").innerHTML = res.data.map(a => `
+    <div class="akun-row">
+      <div><b>${esc(a.username)}</b>${a.aktif ? "" : ' <span class="muted">(nonaktif)</span>'}</div>
+      <div>${esc(a.nama)}</div>
+      <select onchange="ubahAkunServer('${esc(a.username)}', {peran: this.value})">
+        ${["pembaca","operator","admin"].map(p => `<option value="${p}"${a.peran === p ? " selected" : ""}>${LABEL_PERAN[p]}</option>`).join("")}
+      </select>
+      <div class="akun-aksi">
+        <button class="small" onclick="ubahAkunServer('${esc(a.username)}', {aktif: ${!a.aktif}})">${a.aktif ? "Nonaktifkan" : "Aktifkan"}</button>
+        <button class="small" onclick="resetSandi('${esc(a.username)}')">Reset sandi</button>
+      </div>
+    </div>`).join("") || '<div class="muted">Belum ada akun.</div>';
+}
+async function ubahAkunServer(username, perubahan){
+  $("akErr").textContent = "";
+  const res = await apiPost({action:"akunUbah", username, ...perubahan});
+  if(!res.ok) $("akErr").textContent = res.error || "Gagal mengubah akun";
+  await muatAkun();
+}
+function resetSandi(username){
+  const p = prompt(`Kata sandi baru untuk ${username} (minimal 8 karakter):`);
+  if(p) ubahAkunServer(username, {sandi: p});
+}
+async function tambahAkunBaru(){
+  const b = {action:"akunTambah", username: $("akUser").value.trim(), nama: $("akNama").value.trim(), peran: $("akPeran").value, sandi: $("akSandi").value};
+  $("akErr").textContent = "Menyimpan...";
+  const res = await apiPost(b);
+  if(!res.ok){ $("akErr").textContent = res.error || "Gagal menambah akun"; return; }
+  $("akErr").textContent = "";
+  ["akUser","akNama","akSandi"].forEach(i => $(i).value = "");
+  await muatAkun();
+}
+$("btnLogin").onclick = doLogin;
+["lgUser","lgPass"].forEach(id => $(id).addEventListener("keydown", e => { if(e.key === "Enter") doLogin(); }));
+$("btnKeluar").onclick = keluar;
+$("btnAkun").onclick = bukaAkun;
+$("btnAkunTutup").onclick = () => $("adminOv").classList.remove("open");
+$("btnAkunTambah").onclick = tambahAkunBaru;
+$("btnSandi").onclick = () => {
+  ["sdLama","sdBaru","sdUlang"].forEach(i => $(i).value = "");
+  $("sdErr").textContent = "";
+  $("sandiOv").classList.add("open");
+};
+$("btnSandiBatal").onclick = () => $("sandiOv").classList.remove("open");
+$("btnSandiSimpan").onclick = simpanSandi;
+
+bacaSesi();
+if(sesi) mulaiSesi(); else tampilLogin("");
 </script>
 </body>
 </html>
