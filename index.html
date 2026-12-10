@@ -309,6 +309,12 @@ tr .badge.tunda.merah{background:rgba(244,63,94,.28);border-color:rgba(225,29,72
       <div class="field"><label>Masa pemeriksaan mulai *</label><input type="date" id="mulai"></div>
       <div class="field"><label>Masa pemeriksaan selesai *</label><input type="date" id="selesai"></div>
       <div class="field full"><label>Uraian kegiatan</label><textarea id="uraian"></textarea></div>
+      <div class="field full"><label style="font-weight:600">Perjalanan dinas (untuk SPPD otomatis)</label></div>
+      <div class="field"><label>Tempat tujuan (Banda Aceh = dalam kota)</label><input type="text" id="tujuan" placeholder="Banda Aceh"></div>
+      <div class="field"><label>Alat angkutan</label><input type="text" id="angkut" list="dlAngkut"><datalist id="dlAngkut"><option>Mobil Dinas</option><option>Kendaraan Dinas dan Kapal Laut</option><option>Pesawat Udara</option><option>Bus Umum</option><option>Kapal Laut</option></datalist></div>
+      <div class="field"><label>Pejabat pemberi perintah</label><input type="text" id="pemberi" list="dlPemberi"><datalist id="dlPemberi"><option>Inspektur Aceh</option><option>Plh. Inspektur Aceh</option><option>Plt. Inspektur Aceh</option></datalist></div>
+      <div class="field"><label>Lama perjalanan (hari)</label><input type="number" id="lama" min="1" max="365" placeholder="sesuai surat tugas"></div>
+      <div class="field full"><div id="jadwalBox"></div></div>
       <div class="field full"><label>Tim pemeriksa</label>
         <div class="grid2 roles">
           <div class="field role-std"><label>PJ (Penanggung Jawab)</label><select id="tPJ"></select><div id="mBox_pj"></div></div>
@@ -431,6 +437,35 @@ const ROLE_OPTS = {
   ppj: ["Hamam, SE, CGCAE, CROP, CIISA"]
 };
 let tim = {pj:"", ppj:"", dalnis:"", kt:"", ahli:"", anggota:[]};
+let jadwal = {}; // {nama: {b, k, l}} hanya untuk orang yang harinya berbeda dari kegiatan
+function daftarOrangTim(){
+  return ["pj","ppj","dalnis","kt","ahli"].map(r => tim[r]).filter(Boolean).concat(tim.anggota);
+}
+function renderJadwal(){
+  const box = $("jadwalBox");
+  if(!box) return;
+  const orang = daftarOrangTim();
+  if(!orang.length){ box.innerHTML = ""; return; }
+  box.innerHTML = `<details><summary class="muted" style="cursor:pointer">Hari berbeda per orang (opsional, kosongkan jika sama dengan masa pemeriksaan)</summary>` +
+    orang.map(n => { const j = jadwal[n] || {}; const k = esc(n);
+      return `<div style="display:grid;grid-template-columns:2fr 1fr 1fr 70px;gap:6px;margin:6px 0;align-items:center">
+        <span style="font-size:12px">${k}</span>
+        <input type="date" value="${esc(j.b || "")}" onchange="setJadwal(${JSON.stringify(n).replace(/"/g,"&quot;")},'b',this.value)">
+        <input type="date" value="${esc(j.k || "")}" onchange="setJadwal(${JSON.stringify(n).replace(/"/g,"&quot;")},'k',this.value)">
+        <input type="number" min="1" max="365" placeholder="hari" value="${esc(j.l || "")}" onchange="setJadwal(${JSON.stringify(n).replace(/"/g,"&quot;")},'l',this.value)">
+      </div>`; }).join("") +
+    `<div class="muted" style="font-size:11px">Kolom: nama, berangkat, kembali, lama (hari).</div></details>`;
+}
+function setJadwal(nama, f, v){
+  jadwal[nama] = jadwal[nama] || {};
+  jadwal[nama][f] = v;
+  if(!jadwal[nama].b && !jadwal[nama].k && !jadwal[nama].l) delete jadwal[nama];
+}
+function jadwalUntukSimpan(){
+  const ada = new Set(daftarOrangTim()), out = {};
+  Object.keys(jadwal).forEach(n => { if(ada.has(n)) out[n] = jadwal[n]; });
+  return out;
+}
 
 function fillSelect(id, list, value){
   const items = [...list];
@@ -466,6 +501,7 @@ function manualRow(role){
     <button type="button" onclick="cancelManual('${role}')">Batal</button></div>`;
 }
 function renderTimUI(){
+  renderJadwal();
   fillRole("tPJ", "pj");
   fillRole("tPPJ", "ppj");
   fillRole("tDalnis", "dalnis");
@@ -641,13 +677,13 @@ function renderTable(){
       <td>${esc(x.sumber) || "-"}</td>
       <td><span class="badge ${esc(x.jenis)}">${esc(x.jenis) || "-"}</span></td>
       <td>${fmt(x.tglSurat)}</td>
-      <td>${esc(x.surat) || "-"}${x.link ? `<div><a href="${esc(x.link)}" target="_blank" rel="noopener">Lihat PDF</a></div>` : ""}</td>
+      <td>${esc(x.surat) || "-"}${x.link ? `<div><a href="${esc(x.link)}" target="_blank" rel="noopener">Lihat PDF</a></div>` : ""}${x.sppd ? `<div><a href="${esc(x.sppd)}" target="_blank" rel="noopener">Lihat SPPD</a></div>` : ""}</td>
       <td>${esc(x.uraian) || "-"}</td>
       <td>${timHtml(x.tim)}</td>
       <td>${esc(x.status || "Proses")}${hariTunda(x) > 0 ? `<div><span class="badge tunda${BATAS_LHP_HARI && hariTunda(x) > BATAS_LHP_HARI ? " merah" : ""}">LHP tertunda ${hariTunda(x)} hari</span></div>` : ""}</td>
       <td>${esc(x.lhp) || '<span class="muted">-</span>'}</td>
       <td>${fmt(x.tglLhp)}</td>
-      <td>${bolehTulis() ? `<button class="small" onclick="openForm(${x.row})">Ubah</button>` : ""}</td>
+      <td>${bolehTulis() ? `<button class="small" onclick="openForm(${x.row})">Ubah</button> <button class="small" onclick="buatSppd(${x.row})">SPPD</button>` : ""}</td>
     </tr>`).join("")
     : `<tr><td colspan="11" class="empty">Tidak ada data yang cocok.</td></tr>`;
 }
@@ -744,7 +780,7 @@ function render(){
 function openForm(row){
   editRow = row;
   const isNew = row === null;
-  const x = isNew ? {sumber:"",jenis:"",mulai:"",selesai:"",surat:"",tglSurat:"",uraian:"",tim:"",status:"",lhp:"",tglLhp:"",link:""}
+  const x = isNew ? {sumber:"",jenis:"",mulai:"",selesai:"",surat:"",tglSurat:"",uraian:"",tim:"",status:"",lhp:"",tglLhp:"",link:"",tujuan:"Banda Aceh",angkut:"Mobil Dinas",pemberi:"Inspektur Aceh",lama:"",jadwal:{}}
                   : data.find(d => d.row === row);
   $("formTitle").textContent = isNew ? "Tambah Kegiatan" : "Ubah Kegiatan";
   fillSelect("sumber", SUMBER, x.sumber || "");
@@ -755,6 +791,11 @@ function openForm(row){
   $("surat").value = x.surat || "";
   $("tglSurat").value = x.tglSurat || "";
   $("uraian").value = x.uraian || "";
+  $("tujuan").value = x.tujuan || "Banda Aceh";
+  $("angkut").value = x.angkut || "Mobil Dinas";
+  $("pemberi").value = x.pemberi || "Inspektur Aceh";
+  $("lama").value = x.lama || "";
+  jadwal = JSON.parse(JSON.stringify(x.jadwal || {}));
   $("status_f").value = x.status || "Proses";
   isiGabung();
   const g = (x.lhp || "").match(/^Gabung ST (.+)$/i);
@@ -780,6 +821,11 @@ async function saveForm(){
     tglSurat: $("tglSurat").value,
     uraian: $("uraian").value.trim(),
     tim: serializeTim(),
+    tujuan: $("tujuan").value.trim() || "Banda Aceh",
+    angkut: $("angkut").value.trim(),
+    pemberi: $("pemberi").value.trim(),
+    lama: $("lama").value ? Number($("lama").value) : "",
+    jadwal: jadwalUntukSimpan(),
     status: $("status_f").value || "Proses",
     lhp: $("gabung").value ? "Gabung ST " + $("gabung").value : $("lhp").value.trim(),
     tglLhp: $("gabung").value ? ((indukLhp($("gabung").value) || {}).tglLhp || "") : $("tglLhp").value
@@ -787,6 +833,7 @@ async function saveForm(){
   if(!item.uraian && !item.surat){ alert("Isi minimal uraian kegiatan atau nomor surat tugas."); return; }
   if(!item.mulai || !item.selesai){ alert("Masa pemeriksaan (mulai dan selesai) wajib diisi."); return; }
   if(item.mulai && item.selesai && item.selesai < item.mulai){ alert("Tanggal selesai tidak boleh sebelum tanggal mulai."); return; }
+  if(item.lama !== "" && !(item.lama >= 1 && item.lama <= 365)){ alert("Lama perjalanan harus 1 sampai 365 hari."); return; }
 
   const file = $("pdf").files[0];
   if(file){
@@ -806,6 +853,28 @@ async function saveForm(){
     await loadAll();
   }catch(e){
     setStatus("Gagal menyimpan: " + e.message, true);
+  }
+  setBusy(false);
+}
+async function buatSppd(row){
+  const x = data.find(d => d.row === row);
+  if(!x) return;
+  const dalam = !x.tujuan || /^(kota\s+)?banda\s+aceh$/i.test(String(x.tujuan).trim());
+  const info = (x.sppd ? "SPPD untuk kegiatan ini sudah pernah dibuat. File baru akan dibuat tersendiri, yang lama tidak dihapus.\n\n" : "")
+    + "Buat SPPD " + (dalam ? "dalam kota" : "luar kota (" + x.tujuan + ")") + " untuk surat tugas " + (x.surat || "-") + "?\nPastikan data kegiatan sudah disimpan.";
+  if(!confirm(info)) return;
+  setBusy(true);
+  setStatus("Membuat SPPD, mohon tunggu...");
+  try{
+    const res = await apiPost({action:"buatSppd", row});
+    if(!res.ok) throw new Error(res.error || "Gagal membuat SPPD");
+    await loadAll();
+    let pesan = "SPPD " + res.jenis + " dibuat: " + res.jumlah + " SPPD.";
+    if(res.peringatan && res.peringatan.length) pesan += " Perhatian: " + res.peringatan.join(" ");
+    setStatus(pesan);
+    window.open(res.url, "_blank", "noopener");
+  }catch(e){
+    setStatus("Gagal membuat SPPD: " + e.message, true);
   }
   setBusy(false);
 }
@@ -844,6 +913,10 @@ function applyST(d){
   if(d.selesai) $("selesai").value = d.selesai;
   if(d.uraian) $("uraian").value = d.uraian;
   if(d.jenis) fillSelect("jenis", JENIS, d.jenis);
+  if(d.tujuan) $("tujuan").value = d.tujuan;
+  if(d.pemberi) $("pemberi").value = d.pemberi;
+  if(d.lama) $("lama").value = d.lama;
+  jadwal = {};
   refreshTimMode();
   const pool = [...pegawai, ...ROLE_OPTS.pj];
   const t = d.tim || {};
