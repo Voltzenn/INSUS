@@ -795,8 +795,10 @@ function render(){
 }
 
 // ===== Form =====
+let pdfTersimpan = null;
 function openForm(row){
   editRow = row;
+  pdfTersimpan = null;
   const isNew = row === null;
   const x = isNew ? {sumber:"",jenis:"",mulai:"",selesai:"",surat:"",tglSurat:"",uraian:"",tim:"",status:"",lhp:"",tglLhp:"",link:"",tujuan:"",angkut:"Mobil Dinas",pemberi:"Inspektur Aceh",lama:"",jadwal:{}}
                   : data.find(d => d.row === row);
@@ -854,7 +856,9 @@ async function saveForm(){
   if(item.lama !== "" && !(item.lama >= 1 && item.lama <= 365)){ alert("Lama perjalanan harus 1 sampai 365 hari."); return; }
 
   const file = $("pdf").files[0];
-  if(file){
+  if(file && pdfTersimpan && pdfTersimpan.file === file){
+    item.pdfId = pdfTersimpan.id;   // PDF sudah tersimpan saat dibaca, tidak perlu dikirim ulang
+  }else if(file){
     if(file.size > 5 * 1024 * 1024){ alert("File lebih dari 5 MB. Kecilkan dulu ukuran PDF-nya."); return; }
     item.pdf = await readFileBase64(file);
     item.fileName = file.name;
@@ -964,8 +968,9 @@ $("pdf").addEventListener("change", async e => {
   mulaiPewaktu("Membaca PDF surat tugas");
   try{
     const b64 = await readFileBase64(file);
-    const res = await apiPost({action:"bacaST", pdf: b64});
+    const res = await apiPost({action:"bacaST", pdf: b64, fileName: file.name});
     if(!res.ok) throw new Error(res.error || "Gagal membaca PDF");
+    pdfTersimpan = res.pdf ? {id: res.pdf.id, file: file} : null;
     applyST(res.data);
     setStatus($("tujuan").value ? "PDF terbaca. Periksa isiannya (terutama tempat tujuan: " + $("tujuan").value + "), lalu klik Simpan." : "PDF terbaca, tetapi tempat tujuan tidak terdeteksi. Isi manual, lalu klik Simpan.");
   }catch(err){
@@ -1076,10 +1081,14 @@ function terapkanPeran(){
   $("btnAkun").style.display = adalahAdmin() ? "" : "none";
   $("userBar").style.display = "flex";
 }
-function mulaiSesi(){
+function mulaiSesi(res){
   $("loginOv").classList.remove("open");
   terapkanPeran();
-  loadAll();
+  if(res && Array.isArray(res.data)){
+    pegawai = res.pegawai || [];
+    terapkanData(res.data);
+    setStatus(`Data dimuat: ${data.length} kegiatan`);
+  }else loadAll();
 }
 async function doLogin(){
   const u = $("lgUser").value.trim(), p = $("lgPass").value;
@@ -1092,7 +1101,7 @@ async function doLogin(){
     simpanSesi({token: res.token, user: res.user});
     $("lgErr").textContent = "";
     $("lgPass").value = "";
-    mulaiSesi();
+    mulaiSesi(res);
   }catch(e){
     $("lgErr").textContent = e.message;
   }
