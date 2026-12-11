@@ -379,10 +379,19 @@ function fmt(d){
   return `${+dd} ${BULAN[+m-1]} ${y}`;
 }
 function bulanOf(d){ return d ? BULAN[+d.split("-")[1]-1] : "-"; }
+let _pewaktu = null;
 function setStatus(msg, isError){
+  clearInterval(_pewaktu);
   const el = $("status");
   el.textContent = msg || "";
   el.className = "status" + (isError ? " error" : "");
+}
+function mulaiPewaktu(pesan){
+  const t0 = Date.now();
+  const tulis = () => { const el = $("status"); el.className = "status"; el.textContent = pesan + " (" + Math.round((Date.now() - t0) / 1000) + " dtk)"; };
+  setStatus("");
+  tulis();
+  _pewaktu = setInterval(tulis, 1000);
 }
 function setBusy(b){
   document.querySelectorAll("button").forEach(btn => btn.disabled = b);
@@ -414,7 +423,7 @@ function bacaSesi(){
 }
 function hapusSesi(){
   sesi = null;
-  try{ sessionStorage.removeItem("sirexus_sesi"); }catch(e){}
+  try{ sessionStorage.removeItem("sirexus_sesi"); sessionStorage.removeItem("sirexus_data"); }catch(e){}
 }
 function bolehTulis(){ return !!sesi && (sesi.user.peran === "admin" || sesi.user.peran === "operator"); }
 function adalahAdmin(){ return !!sesi && sesi.user.peran === "admin"; }
@@ -613,19 +622,28 @@ function initTimEvents(){
 }
 
 // ===== Muat data =====
+function terapkanData(daftar){
+  data = daftar.sort((a,b) => (+b.no||0)-(+a.no||0));
+  try{ sessionStorage.setItem("sirexus_data", JSON.stringify({u: sesi && sesi.user.username, d: data, p: pegawai})); }catch(e){}
+  render();
+}
+function pasangDataTersimpan(){
+  // Menampilkan data terakhir dari tab ini lebih dulu (hilang saat tab ditutup atau keluar), lalu disegarkan
+  try{
+    const c = JSON.parse(sessionStorage.getItem("sirexus_data") || "null");
+    if(c && sesi && c.u === sesi.user.username && Array.isArray(c.d)){ data = c.d; pegawai = c.p || pegawai; render(); return true; }
+  }catch(e){}
+  return false;
+}
 async function loadAll(){
   setBusy(true);
-  setStatus("Memuat data dari spreadsheet...");
+  const sudahTampil = data.length ? true : pasangDataTersimpan();
+  setStatus(sudahTampil ? "Menyegarkan data..." : "Memuat data dari spreadsheet...");
   try{
-    const p = await apiPost({action:"pegawai"});
-    if(!p.ok) throw new Error(p.error || "Gagal memuat pegawai");
-    pegawai = p.data;
-
-    const res = await apiPost({action:"list"});
-    if(!res.ok) throw new Error(res.error || "Gagal memuat register");
-    data = res.data.sort((a,b) => (+b.no||0)-(+a.no||0));
-
-    render();
+    const res = await apiPost({action:"muat"});
+    if(!res.ok) throw new Error(res.error || "Gagal memuat data");
+    pegawai = res.pegawai;
+    terapkanData(res.data);
     setStatus(`Data dimuat: ${data.length} kegiatan`);
   }catch(e){
     setStatus("Gagal memuat data: " + e.message, true);
@@ -843,14 +861,14 @@ async function saveForm(){
   }
 
   setBusy(true);
-  setStatus("Menyimpan ke spreadsheet...");
+  mulaiPewaktu("Menyimpan ke spreadsheet");
   try{
     const res = editRow === null
       ? await apiPost({action:"add", item})
       : await apiPost({action:"update", row: editRow, item});
     if(!res.ok) throw new Error(res.error || "Gagal menyimpan");
     closeForm();
-    await loadAll();
+    if(res.data){ terapkanData(res.data); setStatus("Tersimpan. " + data.length + " kegiatan."); } else await loadAll();
   }catch(e){
     setStatus("Gagal menyimpan: " + e.message, true);
   }
@@ -864,11 +882,11 @@ async function buatSppd(row){
     + "Buat SPPD " + (dalam ? "dalam kota" : "luar kota (" + x.tujuan + ")") + " untuk surat tugas " + (x.surat || "-") + "?\nPastikan data kegiatan sudah disimpan.";
   if(!confirm(info)) return;
   setBusy(true);
-  setStatus("Membuat SPPD, mohon tunggu...");
+  mulaiPewaktu("Membuat SPPD, mohon tunggu");
   try{
     const res = await apiPost({action:"buatSppd", row});
     if(!res.ok) throw new Error(res.error || "Gagal membuat SPPD");
-    await loadAll();
+    if(res.data) terapkanData(res.data); else await loadAll();
     let pesan = "SPPD " + res.jenis + " dibuat: " + res.jumlah + " SPPD.";
     if(res.peringatan && res.peringatan.length) pesan += " Perhatian: " + res.peringatan.join(" ");
     setStatus(pesan);
@@ -885,7 +903,7 @@ async function deleteRow(){
     const res = await apiPost({action:"delete", row: editRow});
     if(!res.ok) throw new Error(res.error || "Gagal menghapus");
     closeForm();
-    await loadAll();
+    if(res.data){ terapkanData(res.data); setStatus("Terhapus. " + data.length + " kegiatan."); } else await loadAll();
   }catch(e){
     setStatus("Gagal menghapus: " + e.message, true);
   }
@@ -917,6 +935,7 @@ function applyST(d){
   if(d.pemberi) $("pemberi").value = d.pemberi;
   if(d.lama) $("lama").value = d.lama;
   jadwal = {};
+  const hariST = d.hari || {};
   refreshTimMode();
   const pool = [...pegawai, ...ROLE_OPTS.pj];
   const t = d.tim || {};
@@ -928,6 +947,13 @@ function applyST(d){
     ahli: t.ahli ? cocokkan(t.ahli, pool) : "",
     anggota: (t.anggota || []).map(n => cocokkan(n, pool))
   };
+  // Hari per orang dari surat tugas. Yang paling sering muncul dijadikan "lama" umum,
+  // orang dengan jumlah hari lain dicatat sebagai pengecualian.
+  const hitung = {};
+  Object.keys(hariST).forEach(n => { hitung[hariST[n]] = (hitung[hariST[n]] || 0) + 1; });
+  const umum = Object.keys(hitung).sort((a,b) => hitung[b] - hitung[a])[0];
+  if(umum) $("lama").value = umum;
+  Object.keys(hariST).forEach(n => { if(String(hariST[n]) !== String(umum)) jadwal[cocokkan(n, pool)] = {l: hariST[n]}; });
   renderTimUI();
 }
 $("pdf").addEventListener("change", async e => {
@@ -935,7 +961,7 @@ $("pdf").addEventListener("change", async e => {
   if(!file) return;
   if(file.size > 5 * 1024 * 1024){ alert("File lebih dari 5 MB. Kecilkan dulu ukuran PDF-nya."); e.target.value = ""; return; }
   setBusy(true);
-  setStatus("Membaca PDF surat tugas...");
+  mulaiPewaktu("Membaca PDF surat tugas");
   try{
     const b64 = await readFileBase64(file);
     const res = await apiPost({action:"bacaST", pdf: b64});
